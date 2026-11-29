@@ -132,8 +132,8 @@ function generateSidebar(activePage) {
   return `
     <aside class="w-20 md:w-24 bg-[#0B1E7A] flex-col items-center py-7 justify-between relative shrink-0 z-20 hidden md:flex h-full" data-purpose="dock-navigation">
       <div class="flex flex-col items-center space-y-6 w-full">
-        <a class="w-12 h-12 bg-white text-indigo-600 rounded-2xl flex items-center justify-center shadow-lg hover:scale-105 transition-all p-2.5" href="dashboard.html" title="Universitas Pelita Bangsa Portal">
-          <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zm0 13l-7-3.18V17l7 3.5 7-3.5v-5.18L12 15z"></path></svg>
+        <a class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg hover:scale-105 transition-all p-1.5" href="dashboard.html" title="Universitas Pelita Bangsa Portal">
+          <img src="assets/img/logo-upb.png" alt="Logo Universitas Pelita Bangsa" class="w-full h-full object-contain" />
         </a>
         <span class="text-[10px] font-bold text-indigo-200 tracking-wider">UPB ID</span>
         <nav class="flex flex-col items-center space-y-5 pt-1">
@@ -158,8 +158,8 @@ function generateSidebar(activePage) {
       <!-- Drawer Header -->
       <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-[#0B1E7A] text-white">
         <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 bg-white/15 backdrop-blur-md rounded-xl flex items-center justify-center p-2 text-white">
-            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zm0 13l-7-3.18V17l7 3.5 7-3.5v-5.18L12 15z"></path></svg>
+          <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center p-1.5 shadow-sm shrink-0">
+            <img src="assets/img/logo-upb.png" alt="Logo Universitas Pelita Bangsa" class="w-full h-full object-contain" />
           </div>
           <div>
             <div class="font-extrabold text-sm leading-tight tracking-tight">UPB Smart LMS</div>
