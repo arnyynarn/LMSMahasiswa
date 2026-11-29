@@ -92,14 +92,22 @@ function filterTasks(category, btnElement) {
   activeTaskCategory = category || 'all';
   const tabContainer = document.getElementById('taskTabList');
   if (tabContainer) {
-    const buttons = tabContainer.querySelectorAll('button');
-    buttons.forEach(btn => {
-      btn.className = 'px-3.5 py-1.5 rounded-xl font-semibold text-xs text-slate-500 hover:bg-slate-100 transition whitespace-nowrap';
+    tabContainer.querySelectorAll('button').forEach(btn => {
+      btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+      btn.classList.add('text-slate-500', 'hover:bg-slate-100');
+      const badge = btn.querySelector('span');
+      if (badge) {
+        badge.className = 'inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600';
+      }
     });
   }
   if (btnElement) {
-    btnElement.className = 'px-3.5 py-1.5 rounded-xl font-semibold text-xs bg-indigo-600 text-white shadow-sm transition whitespace-nowrap';
+    btnElement.classList.remove('text-slate-500', 'hover:bg-slate-100');
+    btnElement.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+    const activeBadge = btnElement.querySelector('span');
+    if (activeBadge) {
+      activeBadge.className = 'inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[10px] font-semibold bg-white/25 text-white';
+    }
   }
-
   applyTaskFilters();
 }
