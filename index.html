@@ -4,27 +4,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="refresh" content="0; url=login.html" />
   <link rel="icon" type="image/png" href="assets/img/logo-upb.png" />
-  <title>Masuk - Universitas Pelita Bangsa</title>
-  <meta name="description"
-    content="Portal Single Sign-On terpadu untuk SIAKAD dan Smart LMS Universitas Pelita Bangsa." />
-  <link href="https://fonts.googleapis.com" rel="preconnect" />
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Mengalihkan ke Halaman Masuk - Universitas Pelita Bangsa</title>
   <script>
-    if (localStorage.getItem('upb_logged_in') === 'false') {
-      window.location.href = 'login.html';
-    } else {
-      window.location.href = 'dashboard.html';
-    }
+    window.location.replace('login.html');
   </script>
 </head>
 
-<body
-  style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f1f2fa; color: #4338ca;">
-  <p>Mengalihkan ke Portal Akademik Universitas Pelita Bangsa...</p>
+<body>
+  <p>Mengalihkan ke <a href="login.html">halaman login</a>...</p>
 </body>
 
 </html>
