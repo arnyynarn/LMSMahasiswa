@@ -1,0 +1,63 @@
+/*
+ * style.css — tambahan kecil yang tidak praktis via utility Tailwind
+ * Utamakan utility class. File ini HANYA untuk:
+ *   spinner, skeleton, reduced-motion, scrollbar, focus-visible global
+ */
+
+/* ── Spinner ──────────────────────────────────────────────── */
+@keyframes upb-spin {
+  to { transform: rotate(360deg); }
+}
+.upb-spinner {
+  display: inline-block;
+  width: 1.125rem;   /* 18px */
+  height: 1.125rem;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 9999px;
+  animation: upb-spin 0.65s linear infinite;
+}
+
+/* ── Skeleton pulse ───────────────────────────────────────── */
+@keyframes upb-skeleton {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+.upb-skeleton {
+  background-color: #e2e8f0;
+  border-radius: 0.5rem;
+  animation: upb-skeleton 1.4s ease-in-out infinite;
+}
+
+/* ── Reduced-motion override ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .upb-spinner,
+  .upb-skeleton {
+    animation: none;
+  }
+  /* Nonaktifkan semua transisi singkat */
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration:  0.01ms !important;
+  }
+}
+
+/* ── Scrollbar tipis (opsional) ───────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ── Focus-visible global ─────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+/* ── Tombol & link reset dasar ────────────────────────────── */
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+button:disabled { cursor: not-allowed; opacity: 0.6; }
+
+/* ── Safe area untuk iOS bottom nav ──────────────────────── */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0.5rem); }

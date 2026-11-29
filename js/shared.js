@@ -32,9 +32,13 @@ function getUserData() {
 }
 
 function logout() {
-  localStorage.setItem('upb_logged_in', 'false');
+  localStorage.removeItem('upb_logged_in');
+  localStorage.removeItem('upb_user_role');
   localStorage.removeItem('upb_user_name');
   localStorage.removeItem('upb_user_nim');
+  localStorage.removeItem('upb_user_prodi');
+  localStorage.removeItem('upb_user_kelas');
+  localStorage.removeItem('upb_user_semester');
   showGlobalToast('info', 'Keluar Akun', 'Sesi Anda telah berakhir. Mengalihkan...');
   setTimeout(() => {
     window.location.href = 'login.html';
@@ -126,9 +130,9 @@ function generateSidebar(activePage) {
   });
 
   return `
-    <aside class="w-20 md:w-24 bg-[#4f46e5] flex-col items-center py-7 justify-between relative shrink-0 z-20 hidden md:flex h-full" data-purpose="dock-navigation">
+    <aside class="w-20 md:w-24 bg-[#0B1E7A] flex-col items-center py-7 justify-between relative shrink-0 z-20 hidden md:flex h-full" data-purpose="dock-navigation">
       <div class="flex flex-col items-center space-y-6 w-full">
-        <a class="w-13 h-13 bg-white text-indigo-600 rounded-2xl flex items-center justify-center shadow-lg hover:scale-105 transition-all p-3" href="dashboard.html" title="Universitas Pelita Bangsa Portal">
+        <a class="w-12 h-12 bg-white text-indigo-600 rounded-2xl flex items-center justify-center shadow-lg hover:scale-105 transition-all p-2.5" href="dashboard.html" title="Universitas Pelita Bangsa Portal">
           <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zm0 13l-7-3.18V17l7 3.5 7-3.5v-5.18L12 15z"></path></svg>
         </a>
         <span class="text-[10px] font-bold text-indigo-200 tracking-wider">UPB ID</span>
@@ -137,12 +141,12 @@ function generateSidebar(activePage) {
         </nav>
       </div>
       <div class="flex flex-col items-center space-y-3">
-        <button onclick="logout()" class="w-10 h-10 rounded-full hover:bg-white/15 flex items-center justify-center text-indigo-200 hover:text-white transition-all" title="Keluar / Logout">
+        <button onclick="logout()" class="w-10 h-10 rounded-full hover:bg-white/15 flex items-center justify-center text-indigo-200 hover:text-white transition-all" title="Keluar / Logout" aria-label="Keluar dari akun">
           <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         </button>
-        <div class="w-10 h-10 rounded-full ring-2 ring-white/30 bg-indigo-800 flex items-center justify-center text-white font-bold text-xs cursor-pointer hover:ring-white/60 transition-all" title="${user.name} (${user.prodi})" onclick="showGlobalToast('info','Profil Mahasiswa','${user.name} — ${user.nim} — ${user.prodi}')">
+        <button type="button" id="sidebar-profile-btn" class="w-10 h-10 rounded-full ring-2 ring-white/30 bg-indigo-800 flex items-center justify-center text-white font-bold text-xs cursor-pointer hover:ring-white/60 transition-all" title="${user.name} (${user.prodi})" aria-label="Info Profil Mahasiswa">
           ${user.initials}
-        </div>
+        </button>
       </div>
     </aside>
 
@@ -152,7 +156,7 @@ function generateSidebar(activePage) {
     <!-- Mobile Off-Canvas Drawer -->
     <aside id="mobile-sidebar-drawer" class="fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] bg-white z-50 transform -translate-x-full transition-transform duration-300 ease-in-out shadow-2xl flex flex-col justify-between md:hidden">
       <!-- Drawer Header -->
-      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-600 to-indigo-700 text-white">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-[#0B1E7A] text-white">
         <div class="flex items-center space-x-3">
           <div class="w-10 h-10 bg-white/15 backdrop-blur-md rounded-xl flex items-center justify-center p-2 text-white">
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zm0 13l-7-3.18V17l7 3.5 7-3.5v-5.18L12 15z"></path></svg>
@@ -249,8 +253,8 @@ function generateHeaderTabs(activePage) {
 
   const mobileNav = `
     <div class="md:hidden flex items-center space-x-2 shrink-0">
-      <button type="button" onclick="openMobileSidebar()" aria-label="Buka Menu Navigasi" class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white shadow-sm shrink-0 hover:bg-indigo-700 active:scale-95 transition" title="Buka Menu">
-        <svg class="w-4.5 h-4.5 stroke-[2.2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <button type="button" onclick="openMobileSidebar()" aria-label="Buka Menu Navigasi" class="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white shadow-sm shrink-0 hover:bg-indigo-700 active:scale-95 transition" title="Buka Menu">
+        <svg class="w-5 h-5 stroke-[2.2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"></path></svg>
       </button>
       <span class="font-extrabold text-xs sm:text-sm text-slate-800 tracking-tight flex items-center gap-1.5 whitespace-nowrap">
         <span class="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse shrink-0"></span>
@@ -379,16 +383,185 @@ function initPageShell(activePage) {
     headerTabs.innerHTML = generateHeaderTabs(activePage);
   }
 
-  // Set user name in greeting
+  // Set user name in greeting & sidebar profile button
   const user = getUserData();
   const greetingEl = document.getElementById('user-greeting');
   if (greetingEl) {
     greetingEl.textContent = `Hai, ${user.name.split(' ')[0]}!`;
   }
+  const profileBtn = document.getElementById('sidebar-profile-btn');
+  if (profileBtn) {
+    profileBtn.addEventListener('click', () => {
+      showGlobalToast('info', 'Profil Mahasiswa', `${user.name} — ${user.nim} — ${user.prodi}`);
+    });
+  }
 
   // Init global features
   initGlobalSearch();
-  initCalendarNavigation();
-  
+
   return true;
 }
+
+// ============================================================
+// REAL-TIME CLIENT STORE & CROSS-TAB SYNC (BroadcastChannel + localStorage)
+// ============================================================
+const UPB_STATE_KEY = 'upb_realtime_v1';
+const UPB_SYNC_CHANNEL = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('upb_lms_sync') : null;
+
+function createDefaultRealtimeState() {
+  const now = Date.now();
+  return {
+    announcementsCleared: false,
+    presensiHadir: 54,
+    presensiTotal: 56,
+    paStatus: 'pending', // 'pending' | 'confirmed' | 'rescheduled'
+    tasks: [
+      {
+        id: 't1',
+        title: 'Implementasi REST API JWT Auth Laravel 11',
+        course: 'Pemrograman Berbasis Web Lanjut',
+        kelas: 'TI-22-C1',
+        type: 'Praktikum',
+        lecturer: 'Pak Fajar',
+        initials: 'FJ',
+        deadlineTs: now + 38 * 3600 * 1000, // 38 jam dari sekarang
+        status: 'pending'
+      },
+      {
+        id: 't2',
+        title: 'Resume Jurnal Deep Learning',
+        course: 'Kecerdasan Buatan',
+        kelas: 'TI-22-C1',
+        type: 'Teori',
+        lecturer: 'Prof. Wahyudi',
+        initials: 'WP',
+        deadlineTs: now + 72 * 3600 * 1000,
+        status: 'pending'
+      }
+    ],
+    // Jadwal per hari (1=Senin ... 6=Sabtu, 0=Minggu)
+    scheduleByDay: {
+      1: [
+        { start: '08:00', end: '10:30', title: 'Pemrograman Web Lanjut', room: 'Lab Komputer 03', lecturer: 'Asep Sujana, M.Kom', icon: 'code' },
+        { start: '13:30', end: '16:00', title: 'Kecerdasan Buatan (AI)', room: 'Gedung B, Ruang 204', lecturer: 'Prof. Wahyudi Pratama', icon: 'smart_toy' }
+      ],
+      2: [
+        { start: '09:00', end: '11:30', title: 'Rekayasa Perangkat Lunak', room: 'Gedung A, Ruang 102', lecturer: 'Nurul Hidayati, M.T.', icon: 'architecture' },
+        { start: '13:00', end: '15:00', title: 'Keamanan Siber', room: 'Lab Jaringan 01', lecturer: 'Bambang Tri, M.Kom', icon: 'security' }
+      ],
+      3: [
+        { start: '08:00', end: '10:30', title: 'Basis Data Lanjut', room: 'Lab Komputer 02', lecturer: 'Fajar Nugraha, M.M.', icon: 'storage' }
+      ],
+      4: [
+        { start: '10:00', end: '12:30', title: 'Cloud Native & DevOps', room: 'Google Meet - Sesi Daring', lecturer: 'Bambang Tri, M.Kom', icon: 'cloud' }
+      ],
+      5: [
+        { start: '08:00', end: '10:30', title: 'Kuliah Pemrograman Web', room: 'Gedung B, Ruang 204', lecturer: 'Asep Sujana, M.Kom', icon: 'code' },
+        { start: '13:30', end: '15:30', title: 'Kecerdasan Buatan (AI)', room: 'Google Meet - Sesi Daring', lecturer: 'Prof. Wahyudi Pratama', icon: 'smart_toy' }
+      ],
+      6: [
+        { start: '09:00', end: '11:00', title: 'Bimbingan Skripsi / MBKM', room: 'Ruang Dosen Lt. 2', lecturer: 'Dr. Hendra Saputra, M.Kom', icon: 'groups' }
+      ],
+      0: []
+    }
+  };
+}
+
+const UPBRealtime = {
+  _listeners: [],
+
+  getState() {
+    try {
+      const raw = localStorage.getItem(UPB_STATE_KEY);
+      if (!raw) {
+        const def = createDefaultRealtimeState();
+        localStorage.setItem(UPB_STATE_KEY, JSON.stringify(def));
+        return def;
+      }
+      return JSON.parse(raw);
+    } catch (_) {
+      return createDefaultRealtimeState();
+    }
+  },
+
+  updateState(updater) {
+    const current = this.getState();
+    const next = updater(current) || current;
+    try {
+      localStorage.setItem(UPB_STATE_KEY, JSON.stringify(next));
+    } catch (_) {}
+    this._notify(next);
+    if (UPB_SYNC_CHANNEL) {
+      UPB_SYNC_CHANNEL.postMessage({ type: 'state_updated', state: next });
+    }
+    return next;
+  },
+
+  subscribe(fn) {
+    if (typeof fn === 'function') this._listeners.push(fn);
+  },
+
+  _notify(state) {
+    this._listeners.forEach(fn => {
+      try { fn(state); } catch (_) {}
+    });
+  },
+
+  incrementPresensi() {
+    return this.updateState(s => {
+      if (s.presensiHadir < s.presensiTotal) s.presensiHadir += 1;
+      return s;
+    });
+  },
+
+  markTaskSubmitted(titleText) {
+    return this.updateState(s => {
+      const target = (titleText || '').toLowerCase();
+      const found = s.tasks.find(t => t.status === 'pending' && target.includes(t.title.toLowerCase().slice(0, 12)));
+      if (found) {
+        found.status = 'submitted';
+      } else {
+        const firstPending = s.tasks.find(t => t.status === 'pending');
+        if (firstPending) firstPending.status = 'submitted';
+      }
+      return s;
+    });
+  },
+
+  clearAnnouncements() {
+    return this.updateState(s => {
+      s.announcementsCleared = true;
+      return s;
+    });
+  },
+
+  restoreAnnouncements() {
+    return this.updateState(s => {
+      s.announcementsCleared = false;
+      return s;
+    });
+  },
+
+  setPAStatus(status) {
+    return this.updateState(s => {
+      s.paStatus = status;
+      return s;
+    });
+  }
+};
+
+window.UPBRealtime = UPBRealtime;
+
+if (UPB_SYNC_CHANNEL) {
+  UPB_SYNC_CHANNEL.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'state_updated') {
+      UPBRealtime._notify(e.data.state);
+    }
+  });
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === UPB_STATE_KEY && e.newValue) {
+    try { UPBRealtime._notify(JSON.parse(e.newValue)); } catch (_) {}
+  }
+});

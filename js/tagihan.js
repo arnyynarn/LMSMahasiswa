@@ -6,12 +6,30 @@
 document.addEventListener('DOMContentLoaded', () => {
   if (!initPageShell('tagihan')) return;
 
+  // Tab switching between Rincian Biaya, Riwayat Pembayaran, and Panduan
+  window.switchBillingTab = function(tabName) {
+    const tabs = ['rincian', 'riwayat', 'panduan'];
+    tabs.forEach(t => {
+      const btn = document.getElementById('tab-btn-' + t);
+      const panel = document.getElementById('panel-' + t);
+      if (btn && panel) {
+        if (t === tabName) {
+          btn.className = 'px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-xs transition';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold text-xs transition';
+          panel.classList.add('hidden');
+        }
+      }
+    });
+  };
+
   // Live billing & payment history search
   const searchInput = document.getElementById('global-search');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       const q = e.target.value.toLowerCase().trim();
-      const rows = document.querySelectorAll('#historyTableBody tr');
+      const rows = document.querySelectorAll('#historyTableBody tr, #currentFeeTableBody tr');
       rows.forEach(row => {
         if (!q) {
           row.style.display = '';
@@ -24,21 +42,33 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function copyVA(number, btnElement) {
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(number);
+  const fallbackCopy = (text) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(number).catch(() => fallbackCopy(number));
+  } else {
+    fallbackCopy(number);
   }
   showGlobalToast('success', 'Nomor Rekening Disalin', 'Nomor Virtual Account ' + number + ' berhasil disalin ke clipboard!');
 
   if (btnElement) {
-    const originalHtml = btnElement.innerHTML;
-    btnElement.innerHTML = '<span>✓ Tersalin!</span>';
-    btnElement.classList.remove('bg-indigo-50', 'text-indigo-700', 'bg-sky-50', 'text-sky-700');
-    btnElement.classList.add('bg-emerald-50', 'text-emerald-700');
+    const originalText = btnElement.textContent;
+    const prevClasses = btnElement.className;
+    btnElement.textContent = '✓ Tersalin';
+    btnElement.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md transition whitespace-nowrap';
 
     setTimeout(() => {
-      btnElement.innerHTML = originalHtml;
-      btnElement.classList.remove('bg-emerald-50', 'text-emerald-700');
-      btnElement.classList.add('bg-indigo-50', 'text-indigo-700');
+      btnElement.textContent = originalText;
+      btnElement.className = prevClasses;
     }, 2200);
   }
 }
@@ -59,32 +89,35 @@ function switchGuide(type) {
   const contentDiv = document.getElementById('guide-content');
   if (!contentDiv) return;
 
+  const user = typeof getUserData === 'function' ? getUserData() : { name: 'Mahasiswa UPB', nim: '312210542' };
+  const namaUpper = user.name.toUpperCase();
+
   if (type === 'mbanking') {
     contentDiv.innerHTML = `
-      <ol class="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-500">
-        <li>Buka aplikasi Mobile Banking kesayangan Anda (<strong>Livin' by Mandiri, BRImo, atau BCA Mobile</strong>).</li>
+      <ol class="list-decimal pl-4 space-y-1.5 text-xs text-slate-600">
+        <li>Buka aplikasi Mobile Banking Anda (<strong>Livin' by Mandiri, BRImo, atau BCA Mobile</strong>).</li>
         <li>Pilih menu <strong>Bayar / Pembayaran</strong> &gt; Pilih kategori <strong>Pendidikan / Institusi</strong>.</li>
         <li>Pilih penyedia instansi <strong>Universitas Pelita Bangsa (UPB)</strong> atau masukkan kode bank tujuan diikuti NIM.</li>
-        <li>Periksa kesesuaian rincian: <strong>UPB - ARNI YUNIARNI (312210542)</strong> dan total nominal tagihan.</li>
+        <li>Periksa kesesuaian rincian: <strong>UPB - ${namaUpper} (${user.nim})</strong> dan total nominal tagihan.</li>
         <li>Konfirmasi PIN transaksi. Status di portal ini seketika berubah menjadi <strong>LUNAS</strong> dalam &lt; 30 detik.</li>
       </ol>
     `;
   } else if (type === 'atm') {
     contentDiv.innerHTML = `
-      <ol class="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-500">
+      <ol class="list-decimal pl-4 space-y-1.5 text-xs text-slate-600">
         <li>Masukkan kartu ATM dan 6 digit PIN di gerai ATM Mandiri, BRI, atau BCA.</li>
         <li>Pilih menu <strong>Transaksi Lainnya</strong> &gt; <strong>Pembayaran / Multi Payment</strong>.</li>
         <li>Ketikkan Kode Perusahaan UPB sesuai nomor rekening Virtual Account di atas.</li>
-        <li>Konfirmasi kecocokan data mahasiswa: NIM <strong>312210542</strong> dan nama <strong>ARNI YUNIARNI</strong>.</li>
+        <li>Konfirmasi kecocokan data mahasiswa: NIM <strong>${user.nim}</strong> dan nama <strong>${namaUpper}</strong>.</li>
         <li>Tekan <strong>Ya / Eksekusi</strong> untuk menyelesaikan dan simpan struk fisik bukti setor.</li>
       </ol>
     `;
   } else {
     contentDiv.innerHTML = `
-      <ol class="list-decimal pl-4 space-y-1.5 text-[11px] text-slate-500">
+      <ol class="list-decimal pl-4 space-y-1.5 text-xs text-slate-600">
         <li>Datang ke kantor cabang Mandiri, BRI, atau BCA terdekat dengan slip setoran tunai.</li>
         <li>Tuliskan nomor Virtual Account pada kolom nomor rekening tujuan institusi.</li>
-        <li>Tuliskan penerima: <strong>UPB - ARNI YUNIARNI (312210542)</strong>.</li>
+        <li>Tuliskan penerima: <strong>UPB - ${namaUpper} (${user.nim})</strong>.</li>
         <li>Serahkan slip &amp; nominal pas ke Teller. Validasi SIAKAD akan langsung tersinkron secara online.</li>
       </ol>
     `;

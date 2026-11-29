@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 
 /* ============================================================
@@ -6,13 +6,15 @@
    Main Application Stylesheet
    ============================================================ */
 
-/* ── Font Stack Guarantee ─────────────────────────────────── */
+/* ── Font Stack & Readability ─────────────────────────────── */
 html {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system,
+  font-family: 'Poppins', system-ui, -apple-system,
     'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-size: 18px;
+  line-height: 1.50;
 }
 
 /* ── Material Symbols Rendering Fix ───────────────────────── */
@@ -34,17 +36,49 @@ html {
 }
 
 /* Sizing overrides */
-.material-symbols-outlined.text-\[14px\] { font-size: 14px !important; }
-.material-symbols-outlined.text-\[16px\] { font-size: 16px !important; }
-.material-symbols-outlined.text-\[18px\] { font-size: 18px !important; }
-.material-symbols-outlined.text-\[20px\] { font-size: 20px !important; }
-.material-symbols-outlined.text-\[22px\] { font-size: 22px !important; }
-.material-symbols-outlined.text-\[24px\] { font-size: 24px !important; }
-.material-symbols-outlined.text-\[26px\] { font-size: 26px !important; }
-.material-symbols-outlined.text-\[28px\] { font-size: 28px !important; }
-.material-symbols-outlined.text-\[30px\] { font-size: 30px !important; }
-.material-symbols-outlined.text-\[36px\] { font-size: 36px !important; }
-.material-symbols-outlined.text-\[44px\] { font-size: 44px !important; }
+.material-symbols-outlined.text-\[14px\] {
+  font-size: 16px !important;
+}
+
+.material-symbols-outlined.text-\[16px\] {
+  font-size: 18px !important;
+}
+
+.material-symbols-outlined.text-\[18px\] {
+  font-size: 20px !important;
+}
+
+.material-symbols-outlined.text-\[20px\] {
+  font-size: 22px !important;
+}
+
+.material-symbols-outlined.text-\[22px\] {
+  font-size: 24px !important;
+}
+
+.material-symbols-outlined.text-\[24px\] {
+  font-size: 26px !important;
+}
+
+.material-symbols-outlined.text-\[26px\] {
+  font-size: 28px !important;
+}
+
+.material-symbols-outlined.text-\[28px\] {
+  font-size: 30px !important;
+}
+
+.material-symbols-outlined.text-\[30px\] {
+  font-size: 32px !important;
+}
+
+.material-symbols-outlined.text-\[36px\] {
+  font-size: 38px !important;
+}
+
+.material-symbols-outlined.text-\[44px\] {
+  font-size: 46px !important;
+}
 
 /* ── Subtle Background Wave Graphics ─────────────────────── */
 .bg-wave-lines {
@@ -66,13 +100,16 @@ html {
   width: 5px;
   height: 5px;
 }
+
 .custom-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .custom-scroll::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
 }
+
 .custom-scroll::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
@@ -82,9 +119,11 @@ html {
   width: 5px;
   height: 5px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 9999px;
@@ -96,6 +135,7 @@ html {
     opacity: 0;
     transform: translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -103,18 +143,35 @@ html {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes pulse-soft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes slideInRight {
@@ -122,6 +179,7 @@ html {
     opacity: 0;
     transform: translateX(20px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -133,6 +191,7 @@ html {
     opacity: 0;
     transform: scale(0.95);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -142,24 +201,30 @@ html {
 .anim-fade-up {
   animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
 .anim-fade-up-d1 {
   animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
   opacity: 0;
 }
+
 .anim-fade-up-d2 {
   animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
   opacity: 0;
 }
+
 .anim-fade-up-d3 {
   animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
   opacity: 0;
 }
+
 .anim-fade {
   animation: fadeIn 0.35s ease-out forwards;
 }
+
 .anim-slide-in {
   animation: slideInRight 0.3s ease-out forwards;
 }
+
 .anim-scale-in {
   animation: scaleIn 0.25s ease-out forwards;
 }
@@ -186,12 +251,14 @@ a {
   text-decoration: none;
   color: inherit;
 }
+
 button {
   cursor: pointer;
   border: none;
   background: none;
   font-family: inherit;
 }
+
 button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
@@ -204,14 +271,21 @@ button:disabled {
 
 /* ── Print Styles ─────────────────────────────────────────── */
 @media print {
-  aside, #mobile-sidebar-backdrop, #mobile-sidebar-drawer,
-  header[data-purpose="top-navigation"], #global-toast, .no-print {
+
+  aside,
+  #mobile-sidebar-backdrop,
+  #mobile-sidebar-drawer,
+  header[data-purpose="top-navigation"],
+  #global-toast,
+  .no-print {
     display: none !important;
   }
+
   main {
     overflow: visible !important;
     height: auto !important;
   }
+
   body {
     overflow: visible !important;
     height: auto !important;

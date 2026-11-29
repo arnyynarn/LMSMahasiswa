@@ -106,6 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         submitPresensi.classList.remove('bg-indigo-600');
         submitPresensi.classList.add('bg-emerald-600');
         if (feedback) feedback.classList.remove('hidden');
+        if (window.UPBRealtime) window.UPBRealtime.incrementPresensi();
         showGlobalToast('success', 'Presensi Berhasil', 'Kehadiran Anda pada mata kuliah ini tercatat di SIAKAD UPB!');
 
         setTimeout(() => {
@@ -153,31 +154,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Live In-Page Schedule Search
+  // Live In-Page Schedule Search (menghormati filter hari yang sedang aktif)
   const searchInput = document.getElementById('global-search');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
       const q = e.target.value.toLowerCase().trim();
-      const articles = document.querySelectorAll('#schedule-container article');
+      const activeTab = document.querySelector('.day-tab-btn.bg-indigo-600');
+      const selectedDay = activeTab ? activeTab.getAttribute('data-day') : 'all';
       const groups = document.querySelectorAll('.day-group');
 
-      if (!q) {
-        const activeTab = document.querySelector('.day-tab-btn.bg-indigo-600');
-        const selectedDay = activeTab ? activeTab.getAttribute('data-day') : 'all';
-        groups.forEach(group => {
-          const groupDay = group.getAttribute('data-day-group');
-          group.style.display = (selectedDay === 'all' || selectedDay === groupDay) ? 'flex' : 'none';
-        });
-        articles.forEach(art => art.style.display = 'flex');
-        return;
-      }
-
       groups.forEach(group => {
+        const groupDay = group.getAttribute('data-day-group');
+        const matchesDay = selectedDay === 'all' || selectedDay === groupDay;
+        if (!matchesDay) {
+          group.style.display = 'none';
+          return;
+        }
+
         let hasVisibleArticle = false;
         const groupArticles = group.querySelectorAll('article');
         groupArticles.forEach(art => {
           const text = art.innerText.toLowerCase();
-          if (text.includes(q)) {
+          if (!q || text.includes(q)) {
             art.style.display = 'flex';
             hasVisibleArticle = true;
           } else {

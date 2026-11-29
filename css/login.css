@@ -1,66 +1,56 @@
 /* ============================================================
-   Portal SSO Terpadu - Universitas Pelita Bangsa
-   Login Page Stylesheet
+   Halaman Login - Universitas Pelita Bangsa
+   Semua gaya dibatasi di dalam .halaman-login agar tidak memengaruhi halaman lain
    ============================================================ */
 
+/* ── Font Stack & Rendering ───────────────────────────────── */
+html,
 body {
-  background-color: #ede9f6;
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(196, 181, 253, 0.35) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(221, 214, 254, 0.45) 0px, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(245, 243, 255, 0.6) 0px, transparent 50%);
-  min-height: 100vh;
+  font-family: 'Poppins', system-ui, -apple-system,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-size: 16px;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f0f7;
-}
-::-webkit-scrollbar-thumb {
-  background: #c4b5fd;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #8b5cf6;
+.halaman-login {
+  --upb-biru: #0B1E7A;
+  --upb-biru-gelap: #07145A;
+  --upb-kuning: #FFC83D;
+  --upb-langit: #EAF1FF;
+  --upb-lingkaran: #BFD6FF;
+  --upb-merah-nyala: #E4232B;
+  --upb-teks: #0F172A;
+  --upb-border: #94A3B8;
+  --upb-error: #B91C1C;
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+.halaman-login .spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: upb-putar 0.7s linear infinite;
+}
+
+@keyframes upb-putar {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes upb-melayang {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.halaman-login .maskot {
+  animation: upb-melayang 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halaman-login .maskot,
+  .halaman-login .spinner {
+    animation: none;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
-}
-.animate-fade-in-up-delay {
-  animation: fadeInUp 0.6s ease-out 0.15s forwards;
-  opacity: 0;
-}
-.animate-fade-in-up-delay2 {
-  animation: fadeInUp 0.6s ease-out 0.3s forwards;
-  opacity: 0;
-}
-
-.loading-btn {
-  background: linear-gradient(90deg, #4f46e5 25%, #6366f1 50%, #4f46e5 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
 }

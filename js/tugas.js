@@ -3,6 +3,18 @@
    Tugas & E-Learning LMS Page Logic & Upload Modal
    ============================================================ */
 
+let activeTaskCategory = 'all';
+let activeTaskSearch = '';
+
+function applyTaskFilters() {
+  const cards = document.querySelectorAll('.task-card');
+  cards.forEach(card => {
+    const matchesCategory = activeTaskCategory === 'all' || card.getAttribute('data-category') === activeTaskCategory;
+    const matchesSearch = !activeTaskSearch || card.innerText.toLowerCase().includes(activeTaskSearch);
+    card.style.display = (matchesCategory && matchesSearch) ? 'flex' : 'none';
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   if (!initPageShell('tugas')) return;
 
@@ -10,16 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchInput = document.getElementById('global-search');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      const cards = document.querySelectorAll('.task-card');
-      cards.forEach(card => {
-        if (!q) {
-          card.style.display = 'flex';
-        } else {
-          const text = card.innerText.toLowerCase();
-          card.style.display = text.includes(q) ? 'flex' : 'none';
-        }
-      });
+      activeTaskSearch = e.target.value.toLowerCase().trim();
+      applyTaskFilters();
     });
   }
 });
@@ -73,6 +77,8 @@ function handleFormSubmit(e) {
   }
 
   setTimeout(() => {
+    const submittedTitle = (document.getElementById('modalTaskTitle') || {}).textContent || '';
+    if (window.UPBRealtime) window.UPBRealtime.markTaskSubmitted(submittedTitle);
     closeUploadModal();
     if (btn) {
       btn.disabled = false;
@@ -83,6 +89,7 @@ function handleFormSubmit(e) {
 }
 
 function filterTasks(category, btnElement) {
+  activeTaskCategory = category || 'all';
   const tabContainer = document.getElementById('taskTabList');
   if (tabContainer) {
     const buttons = tabContainer.querySelectorAll('button');
@@ -94,14 +101,5 @@ function filterTasks(category, btnElement) {
     btnElement.className = 'px-3.5 py-1.5 rounded-xl font-semibold text-xs bg-indigo-600 text-white shadow-sm transition whitespace-nowrap';
   }
 
-  const cards = document.querySelectorAll('.task-card');
-  cards.forEach(card => {
-    if (category === 'all') {
-      card.style.display = 'flex';
-    } else if (card.getAttribute('data-category') === category) {
-      card.style.display = 'flex';
-    } else {
-      card.style.display = 'none';
-    }
-  });
+  applyTaskFilters();
 }
