@@ -26,6 +26,11 @@ body {
   --upb-error: #B91C1C;
 }
 
+.halaman-login input::-ms-reveal,
+.halaman-login input::-ms-clear {
+  display: none;
+}
+
 .halaman-login .spinner {
   width: 18px;
   height: 18px;
