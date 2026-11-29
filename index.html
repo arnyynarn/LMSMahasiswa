@@ -1,201 +1,30 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <link rel="icon" type="image/png" href="assets/img/logo-upb.png"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" href="assets/img/logo-upb.png" />
   <title>Masuk - Universitas Pelita Bangsa</title>
-  <meta name="description" content="Portal Single Sign-On terpadu untuk SIAKAD dan Smart LMS Universitas Pelita Bangsa."/>
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <meta name="description"
+    content="Portal Single Sign-On terpadu untuk SIAKAD dan Smart LMS Universitas Pelita Bangsa." />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            navy: { DEFAULT: '#0B1E7A', gelap: '#07145A' },
-            kuning: '#FFC83D',
-            langit: '#EAF1FF'
-          },
-          fontFamily: {
-            sans: ['"Poppins"', 'system-ui', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif']
-          }
-        }
-      }
-    };
+    if (localStorage.getItem('upb_logged_in') === 'false') {
+      window.location.href = 'login.html';
+    } else {
+      window.location.href = 'dashboard.html';
+    }
   </script>
-  <link rel="stylesheet" href="css/login.css"/>
 </head>
-<body class="bg-white text-slate-900 font-sans antialiased">
-<div class="halaman-login min-h-screen grid lg:grid-cols-[1.05fr_1fr]">
 
-  <!-- Panel ilustrasi: gedung kampus + maskot Pelita (salinan persis dari acuan) -->
-  <section class="bg-langit flex flex-col items-center justify-center px-6 pt-6 pb-4 lg:p-12 relative overflow-hidden">
-    <svg viewBox="0 0 600 520" class="w-full max-w-[220px] sm:max-w-sm lg:max-w-xl h-auto" role="img" aria-label="Ilustrasi gedung kampus UPB dan maskot Pelita yang ramah">
-      <defs>
-        <clipPath id="lingkaran"><circle cx="300" cy="270" r="215"/></clipPath>
-        <pattern id="jendela" width="30" height="40" patternUnits="userSpaceOnUse"><rect x="8" y="12" width="14" height="16" rx="2" fill="#1E3A8A"/></pattern>
-        <pattern id="kaca" width="20" height="30" patternUnits="userSpaceOnUse"><path d="M0 0H20M10 0V30" stroke="#0B1E7A" stroke-width="2" opacity=".55"/></pattern>
-      </defs>
-
-      <!-- Lingkaran latar + hiasan melayang -->
-      <circle cx="300" cy="270" r="215" fill="#BFD6FF"/>
-      <circle cx="75" cy="120" r="14" fill="#FFC83D"/>
-      <circle cx="540" cy="150" r="9" fill="#0B1E7A"/>
-      <circle cx="560" cy="400" r="12" fill="#FFC83D" opacity=".8"/>
-      <path d="M130 60 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#FFC83D"/>
-      <path d="M40 330 h26 M53 317 v26" stroke="#0B1E7A" stroke-width="4" stroke-linecap="round"/>
-      <path d="M500 60 l30 -14 M505 80 l34 -6" stroke="#0B1E7A" stroke-width="4" stroke-linecap="round" opacity=".5"/>
-
-      <g clip-path="url(#lingkaran)">
-        <!-- Awan -->
-        <g fill="#fff" opacity=".9"><ellipse cx="170" cy="130" rx="50" ry="14"/><ellipse cx="205" cy="120" rx="30" ry="14"/><ellipse cx="440" cy="110" rx="46" ry="12"/></g>
-        <!-- Tanah -->
-        <rect x="0" y="405" width="600" height="140" fill="#8CCB8F"/>
-        <path d="M200 410 L400 410 L470 500 L130 500Z" fill="#E9F3E4"/>
-        <!-- Papan nama -->
-        <rect x="92" y="188" width="86" height="28" rx="7" fill="#0B1E7A"/>
-        <text x="135" y="208" text-anchor="middle" font-family="system-ui,Arial" font-weight="800" font-size="18" fill="#fff">UPB</text>
-        <!-- Gedung utama -->
-        <rect x="80" y="222" width="290" height="188" fill="#F6E7B8"/>
-        <rect x="80" y="222" width="290" height="188" fill="url(#jendela)"/>
-        <g fill="#0B1E7A"><rect x="80" y="222" width="290" height="6"/><rect x="80" y="262" width="290" height="4"/><rect x="80" y="302" width="290" height="4"/><rect x="80" y="342" width="290" height="4"/><rect x="80" y="382" width="290" height="4"/></g>
-        <!-- Menara kaca -->
-        <path d="M185 410 V215 Q185 196 225 196 Q265 196 265 215 V410Z" fill="#4FA8C9"/>
-        <path d="M185 410 V215 Q185 196 225 196 Q265 196 265 215 V410Z" fill="url(#kaca)"/>
-        <path d="M185 215 Q225 205 265 215" stroke="#0B1E7A" stroke-width="5" fill="none"/>
-        <!-- Sayap kanan -->
-        <rect x="370" y="300" width="150" height="110" fill="#F6E7B8"/>
-        <rect x="370" y="300" width="150" height="110" fill="url(#jendela)"/>
-        <rect x="362" y="288" width="166" height="16" rx="8" fill="#0B1E7A"/>
-        <rect x="395" y="340" width="100" height="70" fill="#4FA8C9"/>
-        <rect x="395" y="340" width="100" height="70" fill="url(#kaca)"/>
-        <!-- Pohon -->
-        <g><rect x="104" y="395" width="8" height="30" fill="#7A4B2A"/><circle cx="108" cy="385" r="38" fill="#2E8B57"/><circle cx="62" cy="415" r="30" fill="#3FA56B"/><rect x="520" y="390" width="8" height="30" fill="#7A4B2A"/><circle cx="524" cy="380" r="34" fill="#2E8B57"/></g>
-      </g>
-
-      <!-- Bubble kata sandi -->
-      <g>
-        <rect x="375" y="222" width="125" height="44" rx="14" fill="#0B1E7A"/>
-        <path d="M418 264 L424 286 L442 264Z" fill="#0B1E7A"/>
-        <g fill="#fff"><circle cx="400" cy="244" r="5"/><circle cx="417" cy="244" r="5"/><circle cx="434" cy="244" r="5"/><circle cx="451" cy="244" r="5"/><circle cx="468" cy="244" r="5"/><circle cx="485" cy="244" r="5"/></g>
-      </g>
-
-      <!-- Maskot Pelita (animasi hanya pada grup dalam) -->
-      <g transform="translate(405 290)"><g class="maskot">
-        <ellipse cx="0" cy="175" rx="55" ry="10" fill="#0B1E7A" opacity=".18"/>
-        <ellipse cx="-22" cy="168" rx="16" ry="8" fill="#0B1E7A"/><ellipse cx="22" cy="168" rx="16" ry="8" fill="#0B1E7A"/>
-        <path d="M0 4 C-22 30 -18 56 0 62 C18 56 22 30 0 4Z" fill="#E4232B"/>
-        <path d="M0 28 C-9 40 -7 54 0 58 C7 54 9 40 0 28Z" fill="#FF8F8F"/>
-        <circle cx="0" cy="115" r="58" fill="#FFC83D"/>
-        <ellipse cx="0" cy="130" rx="38" ry="28" fill="#FFE08A"/>
-        <!-- Lengan melambai & buku -->
-        <ellipse cx="-66" cy="100" rx="13" ry="22" transform="rotate(35 -66 100)" fill="#FFC83D"/>
-        <ellipse cx="62" cy="130" rx="13" ry="20" transform="rotate(-20 62 130)" fill="#FFC83D"/>
-        <rect x="52" y="124" width="32" height="40" rx="5" fill="#0B1E7A"/><rect x="58" y="132" width="20" height="4" rx="2" fill="#FFC83D"/>
-        <!-- Wajah -->
-        <circle cx="-20" cy="108" r="8" fill="#0B1E7A"/><circle cx="20" cy="108" r="8" fill="#0B1E7A"/>
-        <circle cx="-17" cy="105" r="3" fill="#fff"/><circle cx="23" cy="105" r="3" fill="#fff"/>
-        <path d="M-14 126 Q0 142 14 126" stroke="#0B1E7A" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <circle cx="-38" cy="126" r="8" fill="#FF9E7A" opacity=".7"/><circle cx="38" cy="126" r="8" fill="#FF9E7A" opacity=".7"/>
-      </g></g>
-    </svg>
-
-    <div class="hidden lg:block text-center mt-6 max-w-md">
-      <h2 class="text-3xl font-bold text-navy">Semua urusan kuliah, satu pintu.</h2>
-      <p class="mt-2 text-lg text-slate-700">Kenalan dengan Pelita, teman belajarmu di UPB.</p>
-    </div>
-  </section>
-
-  <!-- Panel Form -->
-  <main class="flex items-center justify-center px-6 py-8 lg:py-12">
-    <div class="w-full max-w-sm">
-      <h1 class="text-3xl font-bold text-navy">Selamat datang kembali</h1>
-      <p class="text-sm text-slate-600 mt-1">Masuk untuk lanjut kuliah.</p>
-
-      <!-- Tab Peran -->
-      <div role="tablist" aria-label="Masuk sebagai" class="mt-6 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
-        <button type="button" role="tab" id="tabMhs" aria-selected="true" class="h-11 rounded-lg text-sm font-semibold bg-white shadow-sm text-navy transition-colors duration-150">Mahasiswa</button>
-        <button type="button" role="tab" id="tabDosen" aria-selected="false" class="h-11 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors duration-150">Dosen &amp; staff</button>
-      </div>
-
-      <!-- Kotak Alert Error Umum -->
-      <div id="alert" role="alert" aria-live="polite" class="hidden mt-5 rounded-xl border border-red-200 bg-red-50 text-red-800 text-sm p-3"></div>
-
-      <!-- Form Login -->
-      <form id="loginForm" novalidate class="mt-5 space-y-5">
-        <div>
-          <label for="student_id" id="labelNim" class="block text-sm font-medium text-slate-900 mb-1.5">NIM</label>
-          <input
-            id="student_id"
-            name="student_id"
-            type="text"
-            inputmode="numeric"
-            autocomplete="username"
-            placeholder="Contoh: 312210542"
-            required
-            class="w-full h-12 px-4 rounded-xl border border-slate-400 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus:border-navy transition-colors duration-150"
-          />
-          <p id="errNim" class="hidden text-sm text-red-700 mt-1.5"></p>
-        </div>
-
-        <div>
-          <label for="password" class="block text-sm font-medium text-slate-900 mb-1.5">Kata sandi</label>
-          <div class="relative">
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Masukkan kata sandi"
-              required
-              class="w-full h-12 pl-4 pr-24 rounded-xl border border-slate-400 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus:border-navy transition-colors duration-150"
-            />
-            <button
-              type="button"
-              id="toggleSandi"
-              aria-label="Tampilkan kata sandi"
-              class="absolute right-1 top-1 h-10 px-3 rounded-lg text-sm font-medium text-navy hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy transition-colors duration-150"
-            >Lihat</button>
-          </div>
-          <p id="errSandi" class="hidden text-sm text-red-700 mt-1.5"></p>
-        </div>
-
-        <div class="flex items-center justify-between text-sm">
-          <label class="flex items-center gap-2 text-slate-700 cursor-pointer select-none">
-            <input type="checkbox" name="remember_me" class="w-5 h-5 rounded border-slate-400 accent-blue-900 focus-visible:ring-2 focus-visible:ring-navy"/>
-            <span>Ingat saya</span>
-          </label>
-          <a href="#lupa-password" class="font-medium text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded">Lupa kata sandi?</a>
-        </div>
-
-        <button
-          type="submit"
-          id="login-btn"
-          class="w-full h-12 rounded-xl bg-navy hover:bg-navy-gelap text-white font-semibold text-base flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-navy"
-        >
-          <span id="login-btn-text">Masuk</span>
-        </button>
-      </form>
-
-      <!-- Disembunyikan karena backend Google SSO & Scan QR belum tersedia di proyek ini -->
-      <div class="hidden" aria-hidden="true">
-        <div class="flex items-center gap-3 my-5 text-sm text-slate-600"><span class="flex-1 h-px bg-slate-200"></span>atau masuk dengan<span class="flex-1 h-px bg-slate-200"></span></div>
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" class="h-12 rounded-xl border border-slate-400 hover:bg-slate-50 font-medium text-sm">Google UPB</button>
-          <button type="button" class="h-12 rounded-xl border border-slate-400 hover:bg-slate-50 font-medium text-sm">Scan QR</button>
-        </div>
-      </div>
-
-      <p class="mt-6 text-center text-sm text-slate-700">Mahasiswa baru? <a href="#aktivasi" class="font-medium text-navy hover:underline">Aktivasi akun</a></p>
-      <p class="mt-2 text-center text-sm text-slate-700">Butuh bantuan? <a href="https://wa.me/6281299008812" class="font-medium text-navy hover:underline">Hubungi BAAK</a></p>
-      <p class="mt-6 text-center text-sm text-slate-600">© 2025 Universitas Pelita Bangsa</p>
-    </div>
-  </main>
-</div>
-
-<script src="js/login.js"></script>
+<body
+  style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f1f2fa; color: #4338ca;">
+  <p>Mengalihkan ke Portal Akademik Universitas Pelita Bangsa...</p>
 </body>
+
 </html>

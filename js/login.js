@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleBtn.addEventListener('click', () => {
       const sedangSembunyi = sandiInput.type === 'password';
       sandiInput.type = sedangSembunyi ? 'text' : 'password';
-      const ikonOn  = document.getElementById('ikonMataOn');
+      const ikonOn = document.getElementById('ikonMataOn');
       const ikonOff = document.getElementById('ikonMataOff');
       if (ikonOn && ikonOff) {
         ikonOn.classList.toggle('hidden', sedangSembunyi);
