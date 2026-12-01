@@ -473,6 +473,11 @@ body {
   animation: upb-gradient-flow 6s ease infinite;
 }
 
+.halaman-login input::-ms-reveal,
+.halaman-login input::-ms-clear {
+  display: none;
+}
+
 .halaman-login .btn-3d-primary::after {
   content: '';
   position: absolute;
