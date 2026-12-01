@@ -1,9 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
 /* ============================================================
-   Halaman Login - Universitas Pelita Bangsa
-   Semua gaya dibatasi di dalam .halaman-login agar tidak memengaruhi halaman lain
+   Halaman Login - Pelita Protocol (Bespoke UPB Web3 UI)
+   Semua gaya dibatasi di dalam .halaman-login
    ============================================================ */
 
-/* ── Font Stack & Rendering ───────────────────────────────── */
 html,
 body {
   font-family: 'Poppins', system-ui, -apple-system,
@@ -15,42 +16,604 @@ body {
 }
 
 .halaman-login {
-  --upb-biru: #0B1E7A;
-  --upb-biru-gelap: #07145A;
-  --upb-kuning: #FFC83D;
-  --upb-langit: #EAF1FF;
-  --upb-lingkaran: #BFD6FF;
-  --upb-merah-nyala: #E4232B;
-  --upb-teks: #0F172A;
-  --upb-border: #94A3B8;
-  --upb-error: #B91C1C;
+  --upb-gold: #FFC83D;
+  --upb-cobalt: #3B82F6;
+  --upb-flame: #FF4D4D;
+  --upb-mint: #10B981;
+  position: relative;
+  overflow-x: hidden;
+  color: #F8FAFC;
+  background:
+    radial-gradient(circle at 80% 18%, rgba(59, 130, 246, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 18% 84%, rgba(255, 200, 61, 0.14) 0%, transparent 44%),
+    linear-gradient(160deg, #06080F 0%, #0A0F1F 52%, #070912 100%);
 }
 
+.halaman-login #w3-login-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.halaman-login>section,
+.halaman-login>main {
+  position: relative;
+  z-index: 2;
+}
+
+.halaman-login .font-mono-w3 {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.halaman-login .font-display-w3 {
+  font-family: 'Space Grotesk', 'Poppins', sans-serif;
+}
+
+/* ── Panel Ilustrasi: Pelita Tactical Holodeck ─────────────── */
+.halaman-login .panel-ilustrasi-3d {
+  background:
+    radial-gradient(circle at 26% 24%, rgba(255, 200, 61, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 76% 76%, rgba(59, 130, 246, 0.22) 0%, transparent 48%),
+    linear-gradient(155deg, rgba(8, 11, 22, 0.88) 0%, rgba(12, 18, 38, 0.78) 55%, rgba(7, 9, 18, 0.9) 100%);
+  position: relative;
+  perspective: 1400px;
+  border-right: 1px solid rgba(255, 200, 61, 0.18);
+}
+
+/* Grid Lantai Perspektif Emas-Kobalt */
+.halaman-login .grid-3d-lantai {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 200, 61, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: perspective(650px) rotateX(60deg) translateY(38%) scale(1.55);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent 76%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent 76%);
+  animation: upb-grid-scroll 4.5s linear infinite;
+}
+
+@keyframes upb-grid-scroll {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 0 48px;
+  }
+}
+
+/* Cincin Orbit Pelita */
+.halaman-login .holo-ring {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 1px dashed rgba(255, 200, 61, 0.26);
+}
+
+.halaman-login .holo-ring-1 {
+  width: 440px;
+  height: 440px;
+  animation: upb-putar 28s linear infinite;
+}
+
+.halaman-login .holo-ring-2 {
+  width: 540px;
+  height: 540px;
+  border-style: dotted;
+  border-width: 2px;
+  border-color: rgba(59, 130, 246, 0.28);
+  animation: upb-putar 40s linear infinite reverse;
+}
+
+/* Node Orb Khas UPB (Gold, Cobalt, Flame) */
+.halaman-login .orb-3d {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.halaman-login .orb-3d-1 {
+  width: 80px;
+  height: 80px;
+  top: 9%;
+  left: 8%;
+  background: radial-gradient(circle at 30% 28%, #FFF5CC 0%, #FFC83D 52%, #B45309 100%);
+  box-shadow: inset -6px -8px 16px rgba(120, 53, 15, 0.6), 0 0 42px rgba(255, 200, 61, 0.42);
+  animation: upb-orb-drift-a 6.5s ease-in-out infinite;
+}
+
+.halaman-login .orb-3d-2 {
+  width: 56px;
+  height: 56px;
+  bottom: 14%;
+  right: 9%;
+  background: radial-gradient(circle at 30% 28%, #BFDBFE 0%, #3B82F6 55%, #1E3A8A 100%);
+  box-shadow: inset -5px -6px 12px rgba(15, 23, 42, 0.7), 0 0 36px rgba(59, 130, 246, 0.45);
+  animation: upb-orb-drift-b 5.6s ease-in-out infinite;
+}
+
+.halaman-login .orb-3d-3 {
+  width: 34px;
+  height: 34px;
+  top: 22%;
+  right: 12%;
+  background: radial-gradient(circle at 32% 30%, #FECACA 0%, #EF4444 62%, #7F1D1D 100%);
+  box-shadow: inset -3px -4px 8px rgba(69, 10, 10, 0.65), 0 0 28px rgba(239, 68, 68, 0.45);
+  animation: upb-orb-drift-a 4.8s ease-in-out 0.6s infinite reverse;
+}
+
+/* ── Panggung Hologram dengan Reticle Sudut HUD ───────────── */
+.halaman-login .stage-3d-wrap {
+  perspective: 1200px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.halaman-login .stage-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.halaman-login .pedestal-3d {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  padding: 1.25rem 1.35rem 1rem;
+  background: linear-gradient(155deg, rgba(13, 18, 36, 0.84) 0%, rgba(8, 12, 26, 0.72) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 200, 61, 0.34);
+  box-shadow:
+    0 32px 64px -16px rgba(0, 0, 0, 0.85),
+    0 0 46px -10px rgba(255, 200, 61, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transform-style: preserve-3d;
+}
+
+/* Corner HUD Reticle Brackets */
+.halaman-login .pedestal-3d::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  border-radius: 1rem;
+  background:
+    linear-gradient(to right, #FFC83D 2px, transparent 2px) 0 0 / 18px 18px no-repeat,
+    linear-gradient(to bottom, #FFC83D 2px, transparent 2px) 0 0 / 18px 18px no-repeat,
+    linear-gradient(to left, #3B82F6 2px, transparent 2px) 100% 0 / 18px 18px no-repeat,
+    linear-gradient(to bottom, #3B82F6 2px, transparent 2px) 100% 0 / 18px 18px no-repeat,
+    linear-gradient(to right, #3B82F6 2px, transparent 2px) 0 100% / 18px 18px no-repeat,
+    linear-gradient(to top, #3B82F6 2px, transparent 2px) 0 100% / 18px 18px no-repeat,
+    linear-gradient(to left, #FFC83D 2px, transparent 2px) 100% 100% / 18px 18px no-repeat,
+    linear-gradient(to top, #FFC83D 2px, transparent 2px) 100% 100% / 18px 18px no-repeat;
+  opacity: 0.72;
+}
+
+/* Garis Scan Hologram Bergerak */
+.halaman-login .pedestal-3d::after {
+  content: '';
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  height: 64px;
+  top: -80px;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 200, 61, 0.14) 50%, rgba(59, 130, 246, 0.08) 75%, transparent 100%);
+  transform: skewY(-5deg);
+  pointer-events: none;
+  animation: upb-holo-scan 5.5s ease-in-out infinite;
+}
+
+@keyframes upb-holo-scan {
+  0% {
+    top: -90px;
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    top: 115%;
+    opacity: 0;
+  }
+}
+
+.halaman-login .svg-3d-layer {
+  transform: translateZ(28px);
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.58));
+  transition: transform 0.25s ease;
+}
+
+/* Mode Enkripsi Saat Mengetik Password */
+.halaman-login.is-typing-secret .pedestal-3d {
+  border-color: rgba(255, 77, 77, 0.65);
+  box-shadow:
+    0 32px 64px -16px rgba(0, 0, 0, 0.88),
+    0 0 56px -6px rgba(255, 77, 77, 0.32),
+    inset 0 0 32px rgba(255, 77, 77, 0.16);
+}
+
+.halaman-login.is-typing-secret #pelita-lock-aura {
+  opacity: 1 !important;
+}
+
+/* Badge Web3 Melayang + Interaktif */
+.halaman-login .badge-3d {
+  position: absolute;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 0.65rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #F8FAFC;
+  background: rgba(10, 15, 31, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 200, 61, 0.45);
+  box-shadow: 0 12px 26px -6px rgba(0, 0, 0, 0.72), 0 0 18px rgba(255, 200, 61, 0.18);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.halaman-login .badge-3d:hover {
+  transform: translateZ(78px) scale(1.06) !important;
+  box-shadow: 0 16px 32px -6px rgba(255, 200, 61, 0.42);
+}
+
+.halaman-login .badge-3d-tl {
+  top: 0.85rem;
+  left: -0.65rem;
+  transform: translateZ(56px);
+  animation: upb-badge-bob 4.2s ease-in-out infinite;
+}
+
+.halaman-login .badge-3d-tr {
+  top: 1.5rem;
+  right: -0.75rem;
+  color: #090D16;
+  background: linear-gradient(135deg, #FFE08A 0%, #FFC83D 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 14px 28px -6px rgba(255, 200, 61, 0.42);
+  transform: translateZ(68px);
+  animation: upb-badge-bob 4.8s ease-in-out 0.8s infinite reverse;
+}
+
+.halaman-login .badge-3d-bl {
+  bottom: 1rem;
+  left: -0.5rem;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.95) 0%, rgba(11, 30, 122, 0.95) 100%);
+  color: #FFFFFF;
+  border-color: rgba(147, 197, 253, 0.48);
+  box-shadow: 0 12px 26px -6px rgba(59, 130, 246, 0.45);
+  transform: translateZ(48px);
+  animation: upb-badge-bob 5.2s ease-in-out 0.4s infinite;
+}
+
+@keyframes upb-badge-bob {
+
+  0%,
+  100% {
+    margin-top: 0px;
+  }
+
+  50% {
+    margin-top: -7px;
+  }
+}
+
+/* ── Kartu Form Web3 Tactical Auth ────────────────────────── */
+.halaman-login .login-card-3d {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, rgba(13, 18, 36, 0.92) 0%, rgba(8, 11, 24, 0.95) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 1.5rem;
+  padding: 2rem 1.75rem;
+  border: 1px solid rgba(255, 200, 61, 0.28);
+  box-shadow:
+    0 32px 64px -15px rgba(0, 0, 0, 0.88),
+    0 0 42px -14px rgba(59, 130, 246, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.halaman-login .login-card-3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+      rgba(255, 200, 61, 0.11),
+      transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.halaman-login .login-card-3d:hover::before {
+  opacity: 1;
+}
+
+@media (min-width: 640px) {
+  .halaman-login .login-card-3d {
+    padding: 2.15rem 2.2rem;
+  }
+}
+
+.halaman-login .logo-tile-3d {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.85rem;
+  padding: 0.45rem;
+  background: linear-gradient(145deg, #ffffff 0%, #fef3c7 100%);
+  border: 1px solid rgba(255, 200, 61, 0.75);
+  box-shadow: 0 0 22px rgba(255, 200, 61, 0.35), inset 0 1px 0 #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.halaman-login .logo-tile-3d:hover {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.halaman-login .chain-pill-w3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 0.5rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #FDE68A;
+  background: rgba(255, 200, 61, 0.12);
+  border: 1px solid rgba(255, 200, 61, 0.35);
+}
+
+/* Kotak Live Nonce / Payload Signature Preview */
+.halaman-login .nonce-strip-w3 {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: #93C5FD;
+  background: rgba(6, 9, 20, 0.85);
+  border: 1px dashed rgba(59, 130, 246, 0.35);
+  border-radius: 0.65rem;
+  padding: 0.45rem 0.7rem;
+}
+
+/* ── Tab Peran Segmented Track ────────────────────────────── */
+.halaman-login .tablist-3d {
+  background: rgba(5, 7, 15, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 0.85rem;
+  padding: 0.28rem;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.halaman-login .tab-3d {
+  height: 2.6rem;
+  border-radius: 0.62rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.halaman-login .tab-3d[aria-selected="true"] {
+  background: linear-gradient(135deg, #FFC83D 0%, #F59E0B 100%);
+  color: #090D16;
+  font-weight: 700;
+  box-shadow: 0 6px 18px -4px rgba(255, 200, 61, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.halaman-login .tab-3d[aria-selected="false"] {
+  color: #94A3B8;
+  background: transparent;
+}
+
+.halaman-login .tab-3d[aria-selected="false"]:hover {
+  color: #F8FAFC;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Input Tactical Glass ─────────────────────────────────── */
+.halaman-login .input-3d {
+  background: rgba(5, 8, 18, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #F8FAFC;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.halaman-login .input-3d::placeholder {
+  color: #64748B;
+}
+
+.halaman-login .input-3d:focus {
+  background: rgba(8, 12, 26, 0.96);
+  border-color: #FFC83D;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 3px rgba(255, 200, 61, 0.18), 0 0 24px -4px rgba(255, 200, 61, 0.35);
+}
+
+/* ── Tombol Utama Pelita Gold-Flame Extruded ──────────────── */
+.halaman-login .btn-3d-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFE08A 0%, #FFC83D 45%, #F59E0B 100%);
+  background-size: 200% 200%;
+  color: #070B18;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 5px 0 #92400E,
+    0 14px 28px -6px rgba(255, 200, 61, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.15s ease;
+  animation: upb-gradient-flow 6s ease infinite;
+}
+
+.halaman-login .btn-3d-primary::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: rotate(25deg);
+  transition: left 0.55s ease;
+}
+
+.halaman-login .btn-3d-primary:hover:not(:disabled)::after {
+  left: 130%;
+}
+
+.halaman-login .btn-3d-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 7px 0 #92400E,
+    0 18px 34px -6px rgba(255, 200, 61, 0.55);
+}
+
+.halaman-login .btn-3d-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #92400E, 0 6px 14px -4px rgba(255, 200, 61, 0.35);
+}
+
+@keyframes upb-gradient-flow {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.halaman-login .btn-wallet-w3 {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(59, 130, 246, 0.34);
+  color: #E2E8F0;
+  box-shadow: 0 3px 0 #0F172A;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.halaman-login .btn-wallet-w3:hover {
+  transform: translateY(-2px);
+  background: rgba(59, 130, 246, 0.16);
+  border-color: #60A5FA;
+  color: #FFFFFF;
+  box-shadow: 0 5px 0 #0F172A, 0 10px 22px -6px rgba(59, 130, 246, 0.42);
+}
+
+.halaman-login .btn-wallet-w3:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0F172A;
+}
+
+/* ── Spinner & Keyframes ──────────────────────────────────── */
 .halaman-login .spinner {
   width: 18px;
   height: 18px;
-  border: 3px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #ffffff;
+  border: 3px solid rgba(7, 11, 24, 0.25);
+  border-top-color: #070B18;
   border-radius: 50%;
   animation: upb-putar 0.7s linear infinite;
 }
 
 @keyframes upb-putar {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes upb-melayang {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+
+@keyframes upb-orb-drift-a {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate3d(14px, -16px, 16px) scale(1.06);
+  }
+
+  66% {
+    transform: translate3d(-10px, -8px, 8px) scale(0.97);
+  }
+}
+
+@keyframes upb-orb-drift-b {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(-16px, -18px, 14px) scale(1.07);
+  }
 }
 
 .halaman-login .maskot {
-  animation: upb-melayang 3.2s ease-in-out infinite;
+  animation: upb-melayang 3s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .halaman-login .maskot,
-  .halaman-login .spinner {
-    animation: none;
+  .halaman-login .spinner,
+  .halaman-login .orb-3d,
+  .halaman-login .grid-3d-lantai,
+  .halaman-login .holo-ring,
+  .halaman-login .badge-3d,
+  .halaman-login .pedestal-3d::after,
+  .halaman-login .btn-3d-primary {
+    animation: none !important;
+  }
+
+  .halaman-login #w3-login-canvas {
+    display: none;
+  }
+
+  .halaman-login .stage-3d {
+    transform: none !important;
+    transition: none;
   }
 }

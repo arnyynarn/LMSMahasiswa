@@ -16,12 +16,16 @@ function checkAuth() {
 }
 
 function getUserData() {
+  const nim = localStorage.getItem('upb_user_nim') || '312210542';
+  const suffix = nim.replace(/\W/g, '').slice(-4).padStart(4, '0').toUpperCase();
   return {
     name: localStorage.getItem('upb_user_name') || 'Arni Yuniarni',
-    nim: localStorage.getItem('upb_user_nim') || '312210542',
+    nim,
     prodi: localStorage.getItem('upb_user_prodi') || 'S1 Teknik Informatika',
     kelas: localStorage.getItem('upb_user_kelas') || 'TI.22.A4',
     semester: localStorage.getItem('upb_user_semester') || '6',
+    wallet: localStorage.getItem('upb_wallet_addr') || `0x3122...${suffix}`,
+    authMethod: localStorage.getItem('upb_auth_method') || 'UPB ID',
     initials: (localStorage.getItem('upb_user_name') || 'Arni Yuniarni')
       .split(' ')
       .map(n => n[0])
@@ -39,6 +43,8 @@ function logout() {
   localStorage.removeItem('upb_user_prodi');
   localStorage.removeItem('upb_user_kelas');
   localStorage.removeItem('upb_user_semester');
+  localStorage.removeItem('upb_wallet_addr');
+  localStorage.removeItem('upb_auth_method');
   showGlobalToast('info', 'Keluar Akun', 'Sesi Anda telah berakhir. Mengalihkan...');
   setTimeout(() => {
     window.location.href = 'login.html';
@@ -135,7 +141,7 @@ function generateSidebar(activePage) {
         <a class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg hover:scale-105 transition-all p-1.5" href="dashboard.html" title="Universitas Pelita Bangsa Portal">
           <img src="assets/img/logo-upb.png" alt="Logo Universitas Pelita Bangsa" class="w-full h-full object-contain" />
         </a>
-        <span class="text-[10px] font-bold text-indigo-200 tracking-wider">UPB ID</span>
+        <span class="font-mono-w3 text-[10px] font-bold text-amber-300 tracking-wider">UPB ID</span>
         <nav class="flex flex-col items-center space-y-5 pt-1">
           ${navHTML}
         </nav>
@@ -163,7 +169,7 @@ function generateSidebar(activePage) {
           </div>
           <div>
             <div class="font-extrabold text-sm leading-tight tracking-tight">UPB Smart LMS</div>
-            <div class="text-[10px] text-indigo-200">Universitas Pelita Bangsa</div>
+            <div class="font-mono-w3 text-[10px] text-amber-300">${user.nim}</div>
           </div>
         </div>
         <button onclick="closeMobileSidebar()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition active:scale-95" aria-label="Tutup Menu">
@@ -398,8 +404,274 @@ function initPageShell(activePage) {
 
   // Init global features
   initGlobalSearch();
+  initWeb3HeaderPill(user);
+  init3DEffects();
 
   return true;
+}
+
+// ============================================================
+// WEB3 WALLET & NETWORK HEADER PILL
+// ============================================================
+function initWeb3HeaderPill(user) {
+  const header = document.querySelector('body > main header');
+  const rightStrip = header ? header.lastElementChild : null;
+  if (!rightStrip || document.getElementById('web3-wallet-pill')) return;
+
+  const pill = document.createElement('button');
+  pill.id = 'web3-wallet-pill';
+  pill.type = 'button';
+  pill.className = 'hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0';
+  pill.title = `Info Profil & Tema Portal (${user.nim})`;
+  pill.innerHTML = `
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+    <span class="text-amber-300 font-mono-w3" id="w3-header-chain">UPB ID</span>
+    <span class="text-slate-500">•</span>
+    <span class="font-mono-w3 text-slate-100">${user.nim}</span>
+  `;
+  pill.addEventListener('click', () => {
+    showGlobalToast('info', 'Kartu Mahasiswa UPB', `${user.name} (${user.nim}) — ${user.prodi} • Smt ${user.semester}`);
+  });
+  rightStrip.prepend(pill);
+}
+
+// ============================================================
+// WEB3 KINETIC BACKDROP, PARTICLE ENGINE & INTERACTIVE SPOTLIGHT
+// ============================================================
+function init3DEffects() {
+  const mainEl = document.querySelector('body > main');
+  if (mainEl && !mainEl.querySelector('.upb-3d-backdrop')) {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'upb-3d-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    backdrop.innerHTML = `
+      <div class="upb-orb upb-orb-a"></div>
+      <div class="upb-orb upb-orb-b"></div>
+      <div class="upb-orb upb-orb-c"></div>
+      <div class="upb-holo-ring"></div>
+      <div class="upb-scan-beam"></div>
+      <canvas id="upb-web3-canvas"></canvas>
+    `;
+    mainEl.prepend(backdrop);
+  }
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) return;
+
+  // 1. Canvas Partikel Konstelasi Web3 + Gravitasi Kursor + Shockwave Klik
+  const canvas = document.getElementById('upb-web3-canvas');
+  if (canvas && canvas.getContext && !canvas.dataset.w3Init) {
+    canvas.dataset.w3Init = '1';
+    const ctx = canvas.getContext('2d');
+    const colors = ['#22D3EE', '#6366F1', '#A855F7', '#34D399'];
+    let w = 0;
+    let h = 0;
+    const pointer = { x: -9999, y: -9999, active: false };
+    const nodes = [];
+    const ripples = [];
+    const bursts = [];
+
+    function resizeWeb3Canvas() {
+      const box = mainEl ? mainEl.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+      w = canvas.width = Math.max(1, Math.floor(box.width));
+      h = canvas.height = Math.max(1, Math.floor(box.height));
+    }
+    resizeWeb3Canvas();
+    window.addEventListener('resize', resizeWeb3Canvas);
+
+    const count = Math.min(64, Math.max(28, Math.floor((window.innerWidth * window.innerHeight) / 26000)));
+    for (let i = 0; i < count; i++) {
+      nodes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: 1.3 + Math.random() * 2,
+        color: colors[i % colors.length],
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      const box = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - box.left;
+      pointer.y = e.clientY - box.top;
+      pointer.active = true;
+    });
+    window.addEventListener('pointerleave', () => { pointer.active = false; });
+    window.addEventListener('pointerdown', (e) => {
+      const box = canvas.getBoundingClientRect();
+      const cx = e.clientX - box.left;
+      const cy = e.clientY - box.top;
+      ripples.push({ x: cx, y: cy, r: 4, maxR: 115, alpha: 0.65 });
+      for (let k = 0; k < 8; k++) {
+        const ang = (Math.PI * 2 * k) / 8 + Math.random() * 0.35;
+        const spd = 1.4 + Math.random() * 2.2;
+        bursts.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          color: colors[k % colors.length]
+        });
+      }
+    });
+
+    function animateWeb3Bg() {
+      ctx.clearRect(0, 0, w, h);
+
+      if (pointer.active) {
+        const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 160);
+        glow.addColorStop(0, 'rgba(34, 211, 238, 0.11)');
+        glow.addColorStop(0.55, 'rgba(99, 102, 241, 0.04)');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 160, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.phase += 0.025;
+
+        if (pointer.active) {
+          const dx = pointer.x - n.x;
+          const dy = pointer.y - n.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 20 && dist < 165) {
+            n.vx += (dx / dist) * 0.02;
+            n.vy += (dy / dist) * 0.02;
+          }
+        }
+
+        n.vx *= 0.992;
+        n.vy *= 0.992;
+        n.x += n.vx;
+        n.y += n.vy;
+
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+        n.x = Math.max(0, Math.min(w, n.x));
+        n.y = Math.max(0, Math.min(h, n.y));
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const m = nodes[j];
+          const d = Math.hypot(n.x - m.x, n.y - m.y);
+          if (d < 130) {
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 130) * 0.22})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.stroke();
+          }
+        }
+
+        if (pointer.active) {
+          const pd = Math.hypot(pointer.x - n.x, pointer.y - n.y);
+          if (pd < 150) {
+            ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - pd / 150) * 0.45})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+        }
+
+        const radius = n.r + Math.sin(n.phase) * 0.45;
+        ctx.fillStyle = n.color;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, Math.max(0.7, radius), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 4;
+        rp.alpha *= 0.93;
+        ctx.strokeStyle = `rgba(34, 211, 238, ${rp.alpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        if (rp.alpha < 0.03 || rp.r > rp.maxR) ripples.splice(i, 1);
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vx *= 0.96;
+        b.vy *= 0.96;
+        b.life -= 0.03;
+        if (b.life <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = b.life;
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(animateWeb3Bg);
+    }
+    requestAnimationFrame(animateWeb3Bg);
+  }
+
+  // 2. Spotlight Kursor Dinamis pada Semua Kartu
+  const spotlightCards = document.querySelectorAll(
+    'body > main > div.flex-1 article, body > main > div.flex-1 .task-card, section.anim-fade-up a.rounded-2xl, section.anim-fade-up div.cursor-pointer.rounded-2xl, section[data-purpose="hero-and-top-row"] a.rounded-2xl, section[data-purpose="hero-and-top-row"] div.cursor-pointer.rounded-2xl, a.bg-gradient-to-b, div.grid-cols-2 > div.rounded-2xl'
+  );
+  spotlightCards.forEach(card => {
+    if (card.dataset.spotReady) return;
+    card.dataset.spotReady = '1';
+    card.setAttribute('data-w3-interactive', '1');
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+    });
+  });
+
+  // 3. Tilt 3D Halus pada Kartu Kompak & Fitur (hindari tabel/input)
+  const tiltSelectors = [
+    'section.anim-fade-up a.rounded-2xl',
+    'section.anim-fade-up div.cursor-pointer.rounded-2xl',
+    'section[data-purpose="hero-and-top-row"] a.rounded-2xl',
+    'section[data-purpose="hero-and-top-row"] div.cursor-pointer.rounded-2xl',
+    'a.bg-gradient-to-b',
+    '#nearest-class-card',
+    'div.grid-cols-2 > div.rounded-2xl'
+  ];
+
+  const cards = document.querySelectorAll(tiltSelectors.join(','));
+  cards.forEach(card => {
+    if (card.dataset.tilt3dReady || card.querySelector('table, input, textarea, select')) return;
+    card.dataset.tilt3dReady = '1';
+    card.style.transformStyle = 'preserve-3d';
+
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      const rotY = (x * 8).toFixed(2);
+      const rotX = (-y * 8).toFixed(2);
+      card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = '';
+    });
+  });
 }
 
 // ============================================================
