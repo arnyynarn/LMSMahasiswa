@@ -12,7 +12,7 @@
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link href="https://fonts.googleapis.com" rel="preconnect" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
   <!-- Material Symbols Outlined -->
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
@@ -22,8 +22,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Poppins"', 'system-ui', 'sans-serif'],
-            body: ['"Poppins"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           },
           colors: {
             indigo: {
@@ -59,7 +59,7 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/main.css?v=20261216" />
 </head>
 
 <body
@@ -702,7 +702,7 @@
           <div
             class="border-2 border-dashed border-indigo-200/80 hover:border-indigo-500 rounded-2xl p-6 bg-indigo-50/30 hover:bg-indigo-50/60 transition cursor-pointer flex flex-col items-center justify-center text-center group"
             onclick="document.getElementById('fileInput').click()">
-            <input accept=".zip,.pdf,.docx" class="hidden" id="fileInput" onchange="handleFileSelect(this)"
+            <input accept=".zip,.pdf,.docx,.png,.jpg,.jpeg,.txt,.sql" class="hidden" id="fileInput" onchange="handleFileSelect(this)"
               type="file" />
             <div
               class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-2 group-hover:scale-110 transition">
@@ -772,7 +772,10 @@
     </div>
   </div>
   <!-- Shared module -->
-  <script src="js/shared.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase_config.js?v=20261216"></script>
+  <script src="js/supabase_sync.js?v=20261216"></script>
+  <script src="js/shared.js?v=20261216"></script>
   <script src="js/tugas.js"></script>
 </body>
 

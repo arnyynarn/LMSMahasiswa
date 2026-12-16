@@ -167,7 +167,75 @@ function getStatusBadge(status) {
   return `<span class="px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 font-semibold text-[10px]">${status}</span>`;
 }
 
+function syncGradesFromDosen() {
+  if (!window.UPBRealtime) return;
+  const dosenState = window.UPBRealtime.getDosenState();
+  if (!dosenState || !dosenState.gradebook) return;
+
+  const user = typeof getUserData === 'function' ? getUserData() : { nim: '312210542' };
+  const nim = user.nim || '312210542';
+
+  const scoreToGrade = (score) => {
+    if (score >= 85) return { grade: 'A', bobot: 4.0 };
+    if (score >= 80) return { grade: 'AB', bobot: 3.5 };
+    if (score >= 70) return { grade: 'B', bobot: 3.0 };
+    if (score >= 65) return { grade: 'BC', bobot: 2.5 };
+    if (score >= 55) return { grade: 'C', bobot: 2.0 };
+    return { grade: 'D', bobot: 1.0 };
+  };
+
+  // Kumpulkan semua nilai dari gradebook dosen untuk NIM mahasiswa ini (atau fallback 312210542)
+  const entries = [];
+  Object.values(dosenState.gradebook).forEach(list => {
+    if (!Array.isArray(list)) return;
+    const found = list.find(item => item.nim === nim) || list.find(item => item.nim === '312210542');
+    if (found) entries.push(found);
+  });
+
+  if (entries.length === 0) return;
+
+  [5, 6].forEach(semNum => {
+    const sem = khsData[semNum];
+    if (!sem) return;
+    let changed = false;
+    sem.courses.forEach(course => {
+      const match = entries.find(e =>
+        (e.code && course.code === e.code) ||
+        (e.course && course.name.toLowerCase().includes(e.course.toLowerCase()))
+      );
+      if (match) {
+        const finalScore = match.tugas * 0.3 + match.uts * 0.3 + match.uas * 0.4;
+        const { grade, bobot } = scoreToGrade(finalScore);
+        course.grade = grade;
+        course.bobot = bobot.toFixed(2);
+        course.mutu = (course.sks * bobot).toFixed(2);
+        course.status = 'Lulus';
+        changed = true;
+      }
+    });
+
+    if (changed) {
+      let gradedSks = 0;
+      let sumMutu = 0;
+      sem.courses.forEach(c => {
+        const m = parseFloat(c.mutu);
+        if (!Number.isNaN(m)) {
+          gradedSks += c.sks;
+          sumMutu += m;
+        }
+      });
+      if (gradedSks > 0) {
+        sem.totalMutu = sumMutu.toFixed(2);
+        sem.ips = (sumMutu / gradedSks).toFixed(2);
+        sem.labelIPS = `IPS: ${sem.ips}`;
+        sem.subtitle = `Kurikulum: TIF-2020-REV • Total Beban: ${sem.totalSKS} SKS • Mutu: ${sem.totalMutu}`;
+      }
+    }
+  });
+}
+
 function renderKHSTable() {
+  syncGradesFromDosen();
   const tableBody = document.getElementById('khsTableBody');
   const tableTitle = document.getElementById('khsTableTitle');
   const tableSubtitle = document.getElementById('khsTableSubtitle');
@@ -351,6 +419,14 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => {
         window.print();
       }, 700);
+    });
+  }
+
+  // Real-time sync ketika dosen mempublikasikan nilai baru
+  if (window.UPBRealtime) {
+    window.UPBRealtime.subscribe(() => {
+      renderKHSTable();
+      showGlobalToast('success', 'Nilai KHS Diperbarui', 'Nilai terbaru dari dosen telah masuk secara real-time.');
     });
   }
 });

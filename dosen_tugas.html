@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link rel="icon" type="image/png" href="assets/img/logo-upb.png"/>
+<title>Tugas &amp; Penilaian LMS - Portal Dosen UPB</title>
+<meta name="description" content="Kelola tugas kuliah, unggah instruksi, dan nilai submisi mahasiswa di Smart LMS Universitas Pelita Bangsa."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+        colors: {
+          indigo: { 50:'#EAF1FF',100:'#DBE7FF',200:'#BFD6FF',300:'#93B4F8',400:'#5B82E8',500:'#1D4ED8',600:'#0B1E7A',700:'#07145A',800:'#06104A',900:'#040B36',950:'#020624' }
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="css/main.css?v=20261216"/>
+</head>
+<body class="m-0 p-0 text-slate-800 bg-[#f8f9fe] antialiased selection:bg-indigo-500 selection:text-white min-h-screen lg:h-screen w-full lg:overflow-hidden flex">
+
+<main class="w-full min-h-screen lg:h-screen flex flex-row bg-white relative lg:overflow-hidden">
+  <div id="sidebar-container" class="h-full shrink-0 flex"></div>
+
+  <div class="flex-1 flex flex-col min-h-screen lg:h-full px-4 sm:px-6 lg:px-10 py-6 overflow-y-auto custom-scroll pb-10">
+    <header class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 shrink-0">
+      <nav id="header-tabs" class="flex items-center"></nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-open-create" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+          <span class="material-symbols-outlined text-[16px]">add</span>
+          <span>Buat Tugas Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="mt-6 mb-5 flex flex-wrap items-center justify-between gap-4 anim-fade-up">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Tugas &amp; Penilaian LMS</h1>
+        <p class="text-xs text-slate-500 mt-1">Buat penugasan baru dan berikan nilai serta catatan umpan balik ke mahasiswa.</p>
+      </div>
+      <div id="status-filters" class="flex flex-wrap gap-1.5"></div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 anim-fade-up">
+      <div class="lg:col-span-5 space-y-3" id="assignments-list"></div>
+      <div class="lg:col-span-7">
+        <div id="grading-panel" class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft sticky top-0"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Modal Buat Tugas Baru -->
+<div id="modal-create-tugas" class="fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 relative">
+    <button type="button" id="btn-close-create" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-xs font-bold">✕</button>
+    <h3 class="text-lg font-bold text-slate-900">Buat Tugas Baru</h3>
+    <p class="text-xs text-slate-500 mt-0.5">Tugas akan langsung tampil di daftar LMS kelas terkait.</p>
+
+    <form id="form-create-tugas" class="mt-4 space-y-3.5">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Tugas</label>
+        <input id="new-title" type="text" required placeholder="Contoh: Rancangan ERD Sistem Akademik" class="w-full rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500"/>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Kuliah &amp; Kelas</label>
+        <select id="new-course" class="w-full rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="Pemrograman Berbasis Web Lanjut|TI.22.A4">Pemrograman Berbasis Web Lanjut (TI.22.A4)</option>
+          <option value="Kecerdasan Buatan (AI)|TI.22.B2">Kecerdasan Buatan (AI) (TI.22.B2)</option>
+          <option value="Basis Data Lanjut|TI.22.A4">Basis Data Lanjut (TI.22.A4)</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis</label>
+          <select id="new-type" class="w-full rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="Praktikum">Praktikum</option>
+            <option value="Tugas Individu">Tugas Individu</option>
+            <option value="Studi Kasus">Studi Kasus</option>
+            <option value="Kuis">Kuis</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Waktu</label>
+          <input id="new-deadline" type="text" required value="7 Hari Lagi" class="w-full rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500"/>
+        </div>
+      </div>
+      <div class="pt-2 flex justify-end gap-2">
+        <button type="button" id="btn-cancel-create" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Publikasikan Tugas</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Pratinjau Dokumen Submisi -->
+<div id="modal-preview-doc" class="fixed inset-0 z-[95] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-100 relative flex flex-col max-h-[90vh]">
+    <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <div class="min-w-0">
+        <h3 id="preview-doc-title" class="text-base font-bold text-slate-900 truncate">Pratinjau Dokumen</h3>
+        <p id="preview-doc-meta" class="text-xs text-slate-500 truncate"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="preview-doc-download" href="#" download class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Unduh File</a>
+        <button type="button" id="btn-close-preview" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-xs font-bold">✕</button>
+      </div>
+    </div>
+    <div id="preview-doc-body" class="mt-4 flex-1 overflow-auto rounded-2xl bg-slate-50 border border-slate-200/80 p-3 min-h-[320px] flex items-center justify-center"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase_config.js?v=20261216"></script>
+<script src="js/supabase_sync.js?v=20261216"></script>
+<script src="js/dosen_shared.js?v=20261216"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!initDosenLayout('tugas')) return;
+
+    let filterMode = 'all';
+    let selectedAsgId = UPBDosenStore.getState().assignments[0]?.id || null;
+
+    const modal = document.getElementById('modal-create-tugas');
+    const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+    document.getElementById('btn-open-create').addEventListener('click', () => {
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    });
+    document.getElementById('btn-close-create').addEventListener('click', closeModal);
+    document.getElementById('btn-cancel-create').addEventListener('click', closeModal);
+
+    document.getElementById('form-create-tugas').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('new-title').value.trim();
+      const [course, kelas] = document.getElementById('new-course').value.split('|');
+      const type = document.getElementById('new-type').value;
+      const deadline = document.getElementById('new-deadline').value.trim();
+      if (!title) return;
+
+      const newId = 'asg-' + Date.now();
+      UPBDosenStore.updateState(st => {
+        st.assignments.unshift({
+          id: newId,
+          title,
+          course,
+          kelas,
+          type,
+          deadline,
+          submissions: []
+        });
+        return st;
+      });
+      selectedAsgId = newId;
+      document.getElementById('form-create-tugas').reset();
+      closeModal();
+      showGlobalToast('success', 'Tugas Dipublikasikan', `"${title}" berhasil ditambahkan ke kelas ${kelas}.`);
+    });
+
+    function renderFilters() {
+      const container = document.getElementById('status-filters');
+      const opts = [
+        { key: 'all', label: 'Semua Tugas' },
+        { key: 'pending', label: 'Perlu Dinilai' },
+        { key: 'graded', label: 'Sudah Dinilai' }
+      ];
+      container.innerHTML = opts.map(o => {
+        const act = filterMode === o.key;
+        return `<button type="button" data-filter="${o.key}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${act ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${o.label}</button>`;
+      }).join('');
+      container.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterMode = btn.getAttribute('data-filter');
+          renderFilters();
+          renderPage(UPBDosenStore.getState());
+        });
+      });
+    }
+
+    function renderPage(state) {
+      const filtered = state.assignments.filter(a => {
+        const pendingCount = a.submissions.filter(s => s.status === 'pending').length;
+        if (filterMode === 'pending') return pendingCount > 0;
+        if (filterMode === 'graded') return a.submissions.length > 0 && pendingCount === 0;
+        return true;
+      });
+
+      const listEl = document.getElementById('assignments-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-3xl p-8 border border-slate-200/80 text-center text-xs text-slate-500">Tidak ada tugas pada filter ini.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(a => {
+          const pendingCount = a.submissions.filter(s => s.status === 'pending').length;
+          const isSel = a.id === selectedAsgId;
+          return `
+            <div data-select-asg="${a.id}" class="cursor-pointer rounded-3xl p-5 border transition ${isSel ? 'bg-indigo-50/70 border-indigo-500 shadow-sm' : 'bg-white border-slate-200/80 hover:border-indigo-300'}">
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">${a.type} • ${a.kelas}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${pendingCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${pendingCount > 0 ? `${pendingCount} Perlu Dinilai` : 'Selesai Dinilai'}
+                </span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-2">${a.title}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${a.course}</p>
+              <div class="mt-3 pt-3 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Deadline: <strong class="text-slate-700">${a.deadline}</strong></span>
+                <span>${a.submissions.length} Submisi</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      listEl.querySelectorAll('[data-select-asg]').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedAsgId = el.getAttribute('data-select-asg');
+          renderPage(UPBDosenStore.getState());
+        });
+      });
+
+      const activeAsg = state.assignments.find(a => a.id === selectedAsgId) || state.assignments[0];
+      const panel = document.getElementById('grading-panel');
+      if (!activeAsg) {
+        panel.innerHTML = `<p class="text-xs text-slate-500">Pilih tugas untuk melihat submisi mahasiswa.</p>`;
+        return;
+      }
+
+      panel.innerHTML = `
+        <div class="pb-4 border-b border-slate-100">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">${activeAsg.course} • ${activeAsg.kelas}</span>
+          <h2 class="text-lg font-bold text-slate-900 mt-0.5">${activeAsg.title}</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Deadline: ${activeAsg.deadline} • ${activeAsg.submissions.length} mahasiswa mengumpulkan</p>
+        </div>
+
+        <div class="mt-4 space-y-3">
+          ${activeAsg.submissions.length === 0 ? `
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500">Belum ada mahasiswa yang mengumpulkan tugas ini.</div>
+          ` : activeAsg.submissions.map(sub => `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900">${sub.name} <span class="font-mono text-slate-400">(${sub.nim})</span></p>
+                  <p class="text-[11px] text-slate-500">File: <span class="font-mono text-indigo-600 font-semibold">${sub.file}</span> • ${sub.submittedAt}</p>
+                  ${sub.repoUrl ? `<p class="text-[11px] text-slate-500 mt-0.5 truncate">Repo: <a href="${sub.repoUrl}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-medium">${sub.repoUrl}</a></p>` : ''}
+                  ${sub.studentNote ? `<p class="text-[11px] text-slate-600 mt-0.5 italic">Catatan: "${sub.studentNote}"</p>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${(sub.fileUrl || sub.fileData) ? `
+                    <button type="button" data-preview-nim="${sub.nim}" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold border border-indigo-200 transition">Lihat Dokumen</button>
+                    <a href="${sub.fileUrl || sub.fileData}" download="${sub.file}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-bold border border-slate-200 transition">Unduh</a>
+                  ` : `<span class="text-[10px] text-slate-400 italic">File sampel</span>`}
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${sub.status === 'graded' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${sub.status === 'graded' ? `Nilai: ${sub.score}` : 'Belum Dinilai'}
+                  </span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                <input type="number" min="0" max="100" placeholder="Nilai (0-100)" value="${sub.score !== null ? sub.score : ''}" data-score-nim="${sub.nim}" class="sm:col-span-3 rounded-xl border-slate-200 text-xs font-bold focus:ring-indigo-500 focus:border-indigo-500"/>
+                <input type="text" placeholder="Catatan umpan balik untuk mahasiswa..." value="${sub.feedback || ''}" data-fb-nim="${sub.nim}" class="sm:col-span-6 rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500"/>
+                <button type="button" data-save-nim="${sub.nim}" class="sm:col-span-3 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Simpan Nilai</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      panel.querySelectorAll('[data-save-nim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nim = btn.getAttribute('data-save-nim');
+          const scoreInput = panel.querySelector(`[data-score-nim="${nim}"]`);
+          const fbInput = panel.querySelector(`[data-fb-nim="${nim}"]`);
+          const val = Number(scoreInput.value);
+          if (scoreInput.value === '' || Number.isNaN(val) || val < 0 || val > 100) {
+            showGlobalToast('warning', 'Nilai Tidak Valid', 'Masukkan nilai angka antara 0 sampai 100.');
+            return;
+          }
+          UPBDosenStore.updateState(st => {
+            const asg = st.assignments.find(a => a.id === activeAsg.id);
+            const sub = asg?.submissions.find(s => s.nim === nim);
+            if (sub) {
+              sub.score = val;
+              sub.feedback = fbInput.value.trim();
+              sub.status = 'graded';
+            }
+            return st;
+          });
+          showGlobalToast('success', 'Nilai Tersimpan', `Nilai ${val} untuk NIM ${nim} berhasil disimpan.`);
+        });
+      });
+
+      const previewModal = document.getElementById('modal-preview-doc');
+      const closePreview = () => {
+        previewModal.classList.add('hidden');
+        previewModal.classList.remove('flex');
+      };
+      document.getElementById('btn-close-preview').onclick = closePreview;
+      previewModal.onclick = (e) => { if (e.target === previewModal) closePreview(); };
+
+      panel.querySelectorAll('[data-preview-nim]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const nim = btn.getAttribute('data-preview-nim');
+          const sub = activeAsg.submissions.find(s => s.nim === nim);
+          const fileSrc = sub ? (sub.fileUrl || sub.fileData) : null;
+          if (!sub || !fileSrc) return;
+
+          document.getElementById('preview-doc-title').textContent = sub.file;
+          const kb = sub.fileSize ? `${(sub.fileSize / 1024).toFixed(1)} KB` : '';
+          document.getElementById('preview-doc-meta').textContent = `${sub.name} (${sub.nim}) • ${sub.submittedAt}${kb ? ' • ' + kb : ''}`;
+          const dlLink = document.getElementById('preview-doc-download');
+          dlLink.href = fileSrc;
+          dlLink.download = sub.file;
+          dlLink.target = '_blank';
+
+          const body = document.getElementById('preview-doc-body');
+          const mime = (sub.fileType || '').toLowerCase();
+          const fname = (sub.file || '').toLowerCase();
+
+          if (mime.includes('pdf') || fname.endsWith('.pdf')) {
+            body.innerHTML = `<iframe src="${fileSrc}" class="w-full h-[65vh] rounded-xl bg-white border-0" title="Pratinjau PDF"></iframe>`;
+          } else if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(fname)) {
+            body.innerHTML = `<img src="${fileSrc}" alt="${sub.file}" class="max-h-[65vh] rounded-xl shadow-sm object-contain"/>`;
+          } else if (mime.startsWith('text/') || /\.(txt|md|sql|js|html|css|json|csv)$/i.test(fname)) {
+            try {
+              let text = '';
+              if (fileSrc.startsWith('data:')) {
+                const base64 = fileSrc.split(',')[1] || '';
+                text = decodeURIComponent(escape(atob(base64)));
+              } else {
+                const resp = await fetch(fileSrc);
+                text = await resp.text();
+              }
+              body.innerHTML = `<pre class="w-full max-h-[65vh] overflow-auto text-xs font-mono text-slate-800 bg-white p-4 rounded-xl border border-slate-200 whitespace-pre-wrap"></pre>`;
+              body.querySelector('pre').textContent = text;
+            } catch (_) {
+              body.innerHTML = `<div class="text-center p-6"><p class="text-xs text-slate-600 mb-3">Pratinjau teks tidak tersedia. Silakan unduh file untuk membukanya.</p><a href="${fileSrc}" download="${sub.file}" target="_blank" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Unduh ${sub.file}</a></div>`;
+            }
+          } else {
+            body.innerHTML = `<div class="text-center p-6"><span class="material-symbols-outlined text-[42px] text-indigo-500">description</span><p class="text-sm font-bold text-slate-800 mt-2">${sub.file}</p><p class="text-xs text-slate-500 mt-1 mb-4">Format file ini (${kb || 'dokumen'}) dapat dibuka dengan mengunduhnya.</p><a href="${fileSrc}" download="${sub.file}" target="_blank" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Unduh Sekarang</a></div>`;
+          }
+
+          previewModal.classList.remove('hidden');
+          previewModal.classList.add('flex');
+        });
+      });
+    }
+
+    renderFilters();
+    renderPage(UPBDosenStore.getState());
+    UPBDosenStore.subscribe(renderPage);
+  });
+</script>
+</body>
+</html>

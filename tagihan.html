@@ -10,15 +10,15 @@
 <!-- Google Fonts: Plus Jakarta Sans for ultra-clean modern UI -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Poppins"', 'system-ui', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           },
           colors: {
             indigo: {
@@ -55,7 +55,7 @@
       }
     }
 </script>
-<link rel="stylesheet" href="css/main.css"/>
+<link rel="stylesheet" href="css/main.css?v=20261216"/>
 </head>
 <body class="m-0 p-0 text-slate-800 bg-[#f8f9fe] antialiased selection:bg-indigo-500 selection:text-white min-h-screen lg:h-screen w-full lg:overflow-hidden flex">
 <!-- BEGIN: Master Application Shell -->
@@ -492,11 +492,11 @@
 <div class="space-y-1.5 text-xs text-slate-600">
 <div class="flex justify-between py-1 border-b border-slate-100">
 <span>Nama Mahasiswa:</span>
-<span class="font-bold text-slate-800">Arni Yuniarni</span>
+<span data-user-name class="font-bold text-slate-800">Arni Yuniarni</span>
 </div>
 <div class="flex justify-between py-1 border-b border-slate-100">
 <span>NIM:</span>
-<span class="font-mono text-slate-800">312210542</span>
+<span data-user-nim class="font-mono text-slate-800">312210542</span>
 </div>
 <div class="flex justify-between py-1 border-b border-slate-100">
 <span>Semester / Status:</span>
@@ -517,6 +517,9 @@
 </div>
 </div>
 <!-- Shared module -->
-<script src="js/shared.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase_config.js?v=20261216"></script>
+<script src="js/supabase_sync.js?v=20261216"></script>
+<script src="js/shared.js?v=20261216"></script>
 <script src="js/tagihan.js"></script>
 </body></html>

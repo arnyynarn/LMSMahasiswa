@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link rel="icon" type="image/png" href="assets/img/logo-upb.png"/>
+<title>Jadwal Mengajar &amp; Presensi - Portal Dosen UPB</title>
+<meta name="description" content="Jadwal mengajar dosen dan pengelolaan presensi mahasiswa Universitas Pelita Bangsa."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+        colors: {
+          indigo: { 50:'#EAF1FF',100:'#DBE7FF',200:'#BFD6FF',300:'#93B4F8',400:'#5B82E8',500:'#1D4ED8',600:'#0B1E7A',700:'#07145A',800:'#06104A',900:'#040B36',950:'#020624' }
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="css/main.css?v=20261216"/>
+</head>
+<body class="m-0 p-0 text-slate-800 bg-[#f8f9fe] antialiased selection:bg-indigo-500 selection:text-white min-h-screen lg:h-screen w-full lg:overflow-hidden flex">
+
+<main class="w-full min-h-screen lg:h-screen flex flex-row bg-white relative lg:overflow-hidden">
+  <div id="sidebar-container" class="h-full shrink-0 flex"></div>
+
+  <div class="flex-1 flex flex-col min-h-screen lg:h-full px-4 sm:px-6 lg:px-10 py-6 overflow-y-auto custom-scroll pb-10">
+    <header class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 shrink-0">
+      <nav id="header-tabs" class="flex items-center"></nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative hidden sm:block">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          <input class="w-44 lg:w-64 pl-9 pr-4 py-2 text-xs rounded-full bg-slate-100/90 border-0 focus:ring-2 focus:ring-indigo-500 text-slate-700 placeholder-slate-400 font-medium" placeholder="Cari matkul atau ruang..." type="text" id="global-search"/>
+        </div>
+      </div>
+    </header>
+
+    <section class="mt-6 mb-5 flex flex-wrap items-center justify-between gap-4 anim-fade-up">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Jadwal Mengajar &amp; Presensi</h1>
+        <p class="text-xs text-slate-500 mt-1">Buka sesi presensi kelas dan kelola daftar hadir mahasiswa secara real-time.</p>
+      </div>
+      <div id="day-filters" class="flex flex-wrap gap-1.5"></div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 anim-fade-up">
+      <!-- Classes List -->
+      <div class="lg:col-span-6 space-y-3" id="classes-list"></div>
+
+      <!-- Attendance Roster -->
+      <div class="lg:col-span-6">
+        <div id="roster-panel" class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft sticky top-0"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase_config.js?v=20261216"></script>
+<script src="js/supabase_sync.js?v=20261216"></script>
+<script src="js/dosen_shared.js?v=20261216"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!initDosenLayout('jadwal')) return;
+
+    const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    let selectedDay = 'all';
+    let selectedClassId = UPBDosenStore.getState().classes[0]?.id || null;
+
+    function renderDayFilters() {
+      const container = document.getElementById('day-filters');
+      const items = [
+        { key: 'all', label: 'Semua Hari' },
+        { key: 1, label: 'Senin' },
+        { key: 2, label: 'Selasa' },
+        { key: 3, label: 'Rabu' },
+        { key: 4, label: 'Kamis' },
+        { key: 5, label: 'Jumat' }
+      ];
+      container.innerHTML = items.map(it => {
+        const active = String(selectedDay) === String(it.key);
+        return `<button type="button" data-day="${it.key}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${it.label}</button>`;
+      }).join('');
+
+      container.querySelectorAll('[data-day]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDay = btn.getAttribute('data-day');
+          renderDayFilters();
+          renderPage(UPBDosenStore.getState());
+        });
+      });
+    }
+
+    function renderPage(state) {
+      const filtered = selectedDay === 'all'
+        ? state.classes
+        : state.classes.filter(c => String(c.day) === String(selectedDay));
+
+      const classesEl = document.getElementById('classes-list');
+      if (filtered.length === 0) {
+        classesEl.innerHTML = `<div class="bg-white rounded-3xl p-8 border border-slate-200/80 text-center text-xs text-slate-500">Tidak ada jadwal mengajar pada hari ini.</div>`;
+      } else {
+        classesEl.innerHTML = filtered.map(c => {
+          const isSelected = c.id === selectedClassId;
+          const hadir = c.students.filter(s => s.status === 'Hadir').length;
+          return `
+            <div data-select-class="${c.id}" class="cursor-pointer rounded-3xl p-5 border transition ${isSelected ? 'bg-indigo-50/70 border-indigo-500 shadow-sm' : 'bg-white border-slate-200/80 hover:border-indigo-300'}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700">${c.code} • ${c.kelas}</span>
+                  <h3 class="text-base font-bold text-slate-900 mt-1.5">${c.course}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${NAMA_HARI[c.day]}, ${c.start} - ${c.end} • ${c.room}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${c.sessionOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                  ${c.sessionOpen ? 'Sesi Terbuka' : 'Sesi Tutup'}
+                </span>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-700">${hadir} / ${c.students.length} Hadir</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-toggle-class="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${c.sessionOpen ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                    ${c.sessionOpen ? 'Tutup Presensi' : 'Buka Presensi'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      classesEl.querySelectorAll('[data-select-class]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-toggle-class]')) return;
+          selectedClassId = card.getAttribute('data-select-class');
+          renderPage(UPBDosenStore.getState());
+        });
+      });
+
+      classesEl.querySelectorAll('[data-toggle-class]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-toggle-class');
+          selectedClassId = id;
+          let openedNow = false;
+          UPBDosenStore.updateState(st => {
+            const target = st.classes.find(c => c.id === id);
+            if (target) {
+              target.sessionOpen = !target.sessionOpen;
+              openedNow = target.sessionOpen;
+              if (target.sessionOpen) {
+                target.token = String(Math.floor(100000 + Math.random() * 900000));
+              }
+            }
+            return st;
+          });
+          showGlobalToast(openedNow ? 'success' : 'info', openedNow ? 'Sesi Presensi Dibuka' : 'Sesi Presensi Ditutup', openedNow ? 'Token presensi baru telah dibuat.' : 'Sesi presensi kelas ditutup.');
+        });
+      });
+
+      // Render Roster
+      const activeClass = state.classes.find(c => c.id === selectedClassId) || state.classes[0];
+      const rosterEl = document.getElementById('roster-panel');
+      if (!activeClass) {
+        rosterEl.innerHTML = `<p class="text-xs text-slate-500">Pilih kelas untuk melihat daftar hadir.</p>`;
+        return;
+      }
+
+      const statuses = ['Hadir', 'Izin', 'Sakit', 'Alpa'];
+      rosterEl.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Daftar Hadir Mahasiswa</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">${activeClass.course}</h2>
+            <p class="text-xs text-slate-500">Kelas ${activeClass.kelas} • ${activeClass.room}</p>
+          </div>
+          <button type="button" id="btn-hadir-semua" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 transition">
+            Hadirkan Semua
+          </button>
+        </div>
+
+        ${activeClass.sessionOpen ? `
+          <div class="mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold text-emerald-800 uppercase">Token Presensi Aktif</p>
+              <p class="text-xs text-emerald-700">Bagikan kode ini ke mahasiswa di kelas</p>
+            </div>
+            <span class="font-mono text-xl font-extrabold tracking-widest text-emerald-900 bg-white px-3.5 py-1.5 rounded-xl border border-emerald-200">${activeClass.token}</span>
+          </div>
+        ` : ''}
+
+        <div class="mt-4 space-y-2.5">
+          ${activeClass.students.map(mhs => `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <div>
+                <p class="text-xs font-bold text-slate-800">${mhs.name}</p>
+                <p class="text-[11px] font-mono text-slate-400">${mhs.nim}</p>
+              </div>
+              <div class="flex items-center gap-1">
+                ${statuses.map(st => {
+                  const isAct = mhs.status === st;
+                  const clsMap = {
+                    Hadir: isAct ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-emerald-50',
+                    Izin: isAct ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 hover:bg-amber-50',
+                    Sakit: isAct ? 'bg-sky-600 text-white' : 'bg-white text-slate-600 hover:bg-sky-50',
+                    Alpa: isAct ? 'bg-rose-600 text-white' : 'bg-white text-slate-600 hover:bg-rose-50'
+                  };
+                  return `<button type="button" data-att-nim="${mhs.nim}" data-att-status="${st}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200/80 transition ${clsMap[st]}">${st}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('btn-hadir-semua')?.addEventListener('click', () => {
+        UPBDosenStore.updateState(st => {
+          const cls = st.classes.find(c => c.id === activeClass.id);
+          if (cls) cls.students.forEach(s => { s.status = 'Hadir'; });
+          return st;
+        });
+        showGlobalToast('success', 'Presensi Diperbarui', `Semua mahasiswa di kelas ${activeClass.kelas} ditandai Hadir.`);
+      });
+
+      rosterEl.querySelectorAll('[data-att-nim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nim = btn.getAttribute('data-att-nim');
+          const status = btn.getAttribute('data-att-status');
+          UPBDosenStore.updateState(st => {
+            const cls = st.classes.find(c => c.id === activeClass.id);
+            const mhs = cls?.students.find(s => s.nim === nim);
+            if (mhs) mhs.status = status;
+            return st;
+          });
+        });
+      });
+    }
+
+    renderDayFilters();
+    renderPage(UPBDosenStore.getState());
+    UPBDosenStore.subscribe(renderPage);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link rel="icon" type="image/png" href="assets/img/logo-upb.png"/>
+<title>Perwalian KRS &amp; Input Nilai - Portal Dosen UPB</title>
+<meta name="description" content="Persetujuan KRS mahasiswa wali dan input nilai akhir KHS Universitas Pelita Bangsa."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+        colors: {
+          indigo: { 50:'#EAF1FF',100:'#DBE7FF',200:'#BFD6FF',300:'#93B4F8',400:'#5B82E8',500:'#1D4ED8',600:'#0B1E7A',700:'#07145A',800:'#06104A',900:'#040B36',950:'#020624' }
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="css/main.css?v=20261216"/>
+</head>
+<body class="m-0 p-0 text-slate-800 bg-[#f8f9fe] antialiased selection:bg-indigo-500 selection:text-white min-h-screen lg:h-screen w-full lg:overflow-hidden flex">
+
+<main class="w-full min-h-screen lg:h-screen flex flex-row bg-white relative lg:overflow-hidden">
+  <div id="sidebar-container" class="h-full shrink-0 flex"></div>
+
+  <div class="flex-1 flex flex-col min-h-screen lg:h-full px-4 sm:px-6 lg:px-10 py-6 overflow-y-auto custom-scroll pb-10">
+    <header class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 shrink-0">
+      <nav id="header-tabs" class="flex items-center"></nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative hidden sm:block">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          <input class="w-44 lg:w-64 pl-9 pr-4 py-2 text-xs rounded-full bg-slate-100/90 border-0 focus:ring-2 focus:ring-indigo-500 text-slate-700 placeholder-slate-400 font-medium" placeholder="Cari mahasiswa..." type="text" id="global-search"/>
+        </div>
+      </div>
+    </header>
+
+    <section class="mt-6 mb-5 flex flex-wrap items-center justify-between gap-4 anim-fade-up">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Perwalian KRS &amp; Input Nilai KHS</h1>
+        <p class="text-xs text-slate-500 mt-1">Validasi rencana studi mahasiswa bimbingan dan kelola nilai akhir mata kuliah.</p>
+      </div>
+      <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-full">
+        <button type="button" id="tab-pa" class="px-4 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-sm">Perwalian KRS</button>
+        <button type="button" id="tab-nilai" class="px-4 py-1.5 rounded-full text-xs font-bold transition text-slate-600 hover:text-slate-900">Input Nilai KHS</button>
+      </div>
+    </section>
+
+    <!-- Panel Perwalian KRS -->
+    <section id="panel-pa" class="space-y-4 anim-fade-up"></section>
+
+    <!-- Panel Input Nilai -->
+    <section id="panel-nilai" class="hidden space-y-5 anim-fade-up"></section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase_config.js?v=20261216"></script>
+<script src="js/supabase_sync.js?v=20261216"></script>
+<script src="js/dosen_shared.js?v=20261216"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!initDosenLayout('perwalian')) return;
+
+    let activeTab = window.location.hash === '#nilai' ? 'nilai' : 'pa';
+    let selectedCourseKey = 'cls-web';
+
+    const tabPa = document.getElementById('tab-pa');
+    const tabNilai = document.getElementById('tab-nilai');
+    const panelPa = document.getElementById('panel-pa');
+    const panelNilai = document.getElementById('panel-nilai');
+
+    function switchTab(tab) {
+      activeTab = tab;
+      if (tab === 'pa') {
+        tabPa.className = 'px-4 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-sm';
+        tabNilai.className = 'px-4 py-1.5 rounded-full text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        panelPa.classList.remove('hidden');
+        panelNilai.classList.add('hidden');
+      } else {
+        tabNilai.className = 'px-4 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-sm';
+        tabPa.className = 'px-4 py-1.5 rounded-full text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        panelNilai.classList.remove('hidden');
+        panelPa.classList.add('hidden');
+      }
+    }
+
+    tabPa.addEventListener('click', () => switchTab('pa'));
+    tabNilai.addEventListener('click', () => switchTab('nilai'));
+
+    function computeLetter(score) {
+      if (score >= 85) return { huruf: 'A', cls: 'bg-emerald-100 text-emerald-800' };
+      if (score >= 80) return { huruf: 'AB', cls: 'bg-emerald-50 text-emerald-700' };
+      if (score >= 70) return { huruf: 'B', cls: 'bg-sky-100 text-sky-800' };
+      if (score >= 65) return { huruf: 'BC', cls: 'bg-amber-100 text-amber-800' };
+      if (score >= 55) return { huruf: 'C', cls: 'bg-amber-50 text-amber-700' };
+      return { huruf: 'D', cls: 'bg-rose-100 text-rose-800' };
+    }
+
+    function renderPage(state) {
+      // 1. Render Perwalian KRS
+      const badgeMap = {
+        pending: { cls: 'bg-amber-100 text-amber-800', label: 'Menunggu ACC' },
+        approved: { cls: 'bg-emerald-100 text-emerald-800', label: 'Disetujui' },
+        revision: { cls: 'bg-rose-100 text-rose-800', label: 'Perlu Revisi' }
+      };
+
+      panelPa.innerHTML = `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Daftar Mahasiswa Bimbingan Akademik</h2>
+              <p class="text-xs text-slate-500">Total ${state.advisees.length} mahasiswa wali aktif Semester Genap 2025/2026</p>
+            </div>
+            <button type="button" id="btn-acc-all" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              Setujui Semua Pending
+            </button>
+          </div>
+          <div class="space-y-3">
+            ${state.advisees.map(mhs => {
+              const b = badgeMap[mhs.krsStatus] || badgeMap.pending;
+              return `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-wrap items-center justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <h3 class="text-sm font-bold text-slate-900">${mhs.name}</h3>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.cls}">${b.label}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">NIM: <span class="font-mono font-semibold text-slate-700">${mhs.nim}</span> • Kelas ${mhs.kelas} • Semester ${mhs.semester}</p>
+                    <p class="text-[11px] text-indigo-700 font-medium mt-1">IPK: ${mhs.ipk} • Total Diambil: ${mhs.sks} SKS — <span class="text-slate-500 font-normal">${mhs.note}</span></p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-pa-action="approved" data-pa-nim="${mhs.nim}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Setujui KRS</button>
+                    <button type="button" data-pa-action="revision" data-pa-nim="${mhs.nim}" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">Minta Revisi</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-acc-all')?.addEventListener('click', () => {
+        UPBDosenStore.updateState(st => {
+          st.advisees.forEach(a => { if (a.krsStatus === 'pending') a.krsStatus = 'approved'; });
+          return st;
+        });
+        showGlobalToast('success', 'Semua KRS Disetujui', 'Seluruh pengajuan KRS pending telah disetujui.');
+      });
+
+      panelPa.querySelectorAll('[data-pa-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nim = btn.getAttribute('data-pa-nim');
+          const action = btn.getAttribute('data-pa-action');
+          UPBDosenStore.updateState(st => {
+            const target = st.advisees.find(a => a.nim === nim);
+            if (target) target.krsStatus = action;
+            return st;
+          });
+          showGlobalToast(
+            action === 'approved' ? 'success' : 'warning',
+            action === 'approved' ? 'KRS Disetujui' : 'Revisi Dikirim',
+            action === 'approved' ? `KRS mahasiswa ${nim} disetujui.` : `Permintaan revisi KRS dikirim ke ${nim}.`
+          );
+        });
+      });
+
+      // 2. Render Input Nilai KHS
+      const courseOptions = [
+        { key: 'cls-web', label: 'Pemrograman Berbasis Web Lanjut (TIF3021 • Sem. 5)' },
+        { key: 'cls-ai', label: 'Kecerdasan Buatan (AI) (TIF3040 • Sem. 5)' },
+        { key: 'cls-db', label: 'Data Mining & Machine Learning (TIF3086 • Sem. 6)' }
+      ];
+      const rows = state.gradebook[selectedCourseKey] || [];
+
+      panelNilai.innerHTML = `
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Input Nilai Akhir Mahasiswa (SIAKAD)</h2>
+              <p class="text-xs text-slate-500">Bobot otomatis: Tugas 30% + UTS 30% + UAS 40%</p>
+            </div>
+            <select id="select-grade-course" class="rounded-xl border-slate-200 text-xs font-semibold focus:ring-indigo-500 focus:border-indigo-500">
+              ${courseOptions.map(c => `<option value="${c.key}" ${c.key === selectedCourseKey ? 'selected' : ''}>${c.label}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="py-2.5 pr-3">Mahasiswa</th>
+                  <th class="py-2.5 px-2 w-24">Tugas (30%)</th>
+                  <th class="py-2.5 px-2 w-24">UTS (30%)</th>
+                  <th class="py-2.5 px-2 w-24">UAS (40%)</th>
+                  <th class="py-2.5 px-2 text-center">Akhir</th>
+                  <th class="py-2.5 pl-2 text-center">Mutu</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${rows.map(r => {
+                  const finalScore = (r.tugas * 0.3 + r.uts * 0.3 + r.uas * 0.4).toFixed(1);
+                  const letter = computeLetter(Number(finalScore));
+                  return `
+                    <tr>
+                      <td class="py-3 pr-3">
+                        <p class="font-bold text-slate-800">${r.name}</p>
+                        <p class="font-mono text-[11px] text-slate-400">${r.nim}</p>
+                      </td>
+                      <td class="py-3 px-2"><input type="number" min="0" max="100" value="${r.tugas}" data-g-nim="${r.nim}" data-g-field="tugas" class="w-20 rounded-xl border-slate-200 text-xs font-semibold text-center focus:ring-indigo-500 focus:border-indigo-500"/></td>
+                      <td class="py-3 px-2"><input type="number" min="0" max="100" value="${r.uts}" data-g-nim="${r.nim}" data-g-field="uts" class="w-20 rounded-xl border-slate-200 text-xs font-semibold text-center focus:ring-indigo-500 focus:border-indigo-500"/></td>
+                      <td class="py-3 px-2"><input type="number" min="0" max="100" value="${r.uas}" data-g-nim="${r.nim}" data-g-field="uas" class="w-20 rounded-xl border-slate-200 text-xs font-semibold text-center focus:ring-indigo-500 focus:border-indigo-500"/></td>
+                      <td class="py-3 px-2 text-center font-extrabold text-slate-900">${finalScore}</td>
+                      <td class="py-3 pl-2 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${letter.cls}">${letter.huruf}</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+            <button type="button" id="btn-save-grades" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              Simpan &amp; Publikasikan Nilai
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('select-grade-course').addEventListener('change', (e) => {
+        selectedCourseKey = e.target.value;
+        renderPage(UPBDosenStore.getState());
+      });
+
+      document.getElementById('btn-save-grades').addEventListener('click', () => {
+        UPBDosenStore.updateState(st => {
+          const list = st.gradebook[selectedCourseKey] || [];
+          list.forEach(item => {
+            ['tugas', 'uts', 'uas'].forEach(field => {
+              const inp = panelNilai.querySelector(`[data-g-nim="${item.nim}"][data-g-field="${field}"]`);
+              if (inp) {
+                const v = Math.max(0, Math.min(100, Number(inp.value) || 0));
+                item[field] = v;
+              }
+            });
+          });
+          return st;
+        });
+        showGlobalToast('success', 'Nilai Dipublikasikan', 'Nilai akhir KHS mahasiswa berhasil disimpan ke SIAKAD.');
+      });
+    }
+
+    switchTab(activeTab);
+    renderPage(UPBDosenStore.getState());
+    UPBDosenStore.subscribe(renderPage);
+  });
+</script>
+</body>
+</html>

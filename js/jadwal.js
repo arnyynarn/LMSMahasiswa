@@ -28,6 +28,33 @@ function openPresensiModal() {
   const modalCard = document.getElementById('modal-card');
   const feedback = document.getElementById('scan-feedback');
   if (!modal) return;
+
+  // Inject token input & live status sesi dosen bila belum ada
+  const submitBtn = document.getElementById('submit-presensi-action');
+  if (submitBtn && !document.getElementById('presensi-token-wrap')) {
+    const wrap = document.createElement('div');
+    wrap.id = 'presensi-token-wrap';
+    wrap.className = 'w-full mt-4';
+    wrap.innerHTML = `
+      <div id="presensi-live-session-info" class="mb-2 text-[11px] font-semibold text-center rounded-xl px-3 py-1.5"></div>
+      <input id="presensi-token-input" type="text" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit token dari dosen (opsional)" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-mono text-center tracking-widest focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"/>
+    `;
+    submitBtn.parentElement.insertBefore(wrap, submitBtn);
+  }
+
+  const infoEl = document.getElementById('presensi-live-session-info');
+  if (infoEl && window.UPBRealtime) {
+    const dosenState = window.UPBRealtime.getDosenState();
+    const openCls = dosenState?.classes?.find(c => c.sessionOpen);
+    if (openCls) {
+      infoEl.className = 'mb-2 text-[11px] font-semibold text-center rounded-xl px-3 py-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200';
+      infoEl.textContent = `Sesi Terbuka: ${openCls.course} (${openCls.kelas})`;
+    } else {
+      infoEl.className = 'mb-2 text-[11px] font-semibold text-center rounded-xl px-3 py-1.5 bg-slate-100 text-slate-600';
+      infoEl.textContent = 'Belum ada sesi token dosen aktif (simulasi mandiri tersedia)';
+    }
+  }
+
   modal.classList.remove('opacity-0', 'pointer-events-none');
   if (modalCard) {
     modalCard.classList.remove('scale-95');
@@ -102,21 +129,37 @@ document.addEventListener('DOMContentLoaded', () => {
       submitPresensi.disabled = true;
 
       setTimeout(() => {
+        const tokenInput = document.getElementById('presensi-token-input');
+        const tokenVal = tokenInput ? tokenInput.value.trim() : '';
+        const res = window.UPBRealtime
+          ? window.UPBRealtime.submitStudentPresensi(tokenVal)
+          : { ok: true, message: 'Kehadiran Anda pada mata kuliah ini tercatat di SIAKAD UPB!' };
+
+        if (!res.ok) {
+          submitPresensi.disabled = false;
+          submitPresensi.innerHTML = '<span class="material-symbols-outlined text-[18px]">verified</span> Simulasikan Pindai Kode QR';
+          showGlobalToast('error', 'Token Tidak Sesuai', res.message);
+          return;
+        }
+
         submitPresensi.innerHTML = '<span class="material-symbols-outlined text-[18px]">verified</span> Presensi Terverifikasi!';
         submitPresensi.classList.remove('bg-indigo-600');
         submitPresensi.classList.add('bg-emerald-600');
-        if (feedback) feedback.classList.remove('hidden');
-        if (window.UPBRealtime) window.UPBRealtime.incrementPresensi();
-        showGlobalToast('success', 'Presensi Berhasil', 'Kehadiran Anda pada mata kuliah ini tercatat di SIAKAD UPB!');
+        if (feedback) {
+          feedback.textContent = `✓ ${res.message}`;
+          feedback.classList.remove('hidden');
+        }
+        showGlobalToast('success', 'Presensi Berhasil', res.message);
 
         setTimeout(() => {
           closePresensiModal();
+          if (tokenInput) tokenInput.value = '';
           submitPresensi.disabled = false;
           submitPresensi.classList.add('bg-indigo-600');
           submitPresensi.classList.remove('bg-emerald-600');
           submitPresensi.innerHTML = '<span class="material-symbols-outlined text-[18px]">verified</span> Simulasikan Pindai Kode QR';
-        }, 1800);
-      }, 900);
+        }, 1600);
+      }, 600);
     });
   }
 

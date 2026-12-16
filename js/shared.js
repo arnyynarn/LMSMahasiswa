@@ -8,8 +8,22 @@
 // ============================================================
 function checkAuth() {
   const isLoggedIn = localStorage.getItem('upb_logged_in');
-  if (isLoggedIn !== 'true') {
+  const token = localStorage.getItem('upb_session_token') || '';
+  const expires = Number(localStorage.getItem('upb_session_expires') || 0);
+  if (isLoggedIn !== 'true' || !token.startsWith('upb_v2_') || Date.now() >= expires) {
+    localStorage.removeItem('upb_logged_in');
+    localStorage.removeItem('upb_session_token');
+    localStorage.removeItem('upb_session_expires');
     window.location.href = 'login.html';
+    return false;
+  }
+  const role = localStorage.getItem('upb_user_role');
+  if (role === 'dosen') {
+    window.location.replace('dosen_dashboard.html');
+    return false;
+  }
+  if (role === 'staff') {
+    window.location.replace('staff_dashboard.html');
     return false;
   }
   return true;
@@ -37,6 +51,8 @@ function getUserData() {
 
 function logout() {
   localStorage.removeItem('upb_logged_in');
+  localStorage.removeItem('upb_session_token');
+  localStorage.removeItem('upb_session_expires');
   localStorage.removeItem('upb_user_role');
   localStorage.removeItem('upb_user_name');
   localStorage.removeItem('upb_user_nim');
@@ -389,12 +405,14 @@ function initPageShell(activePage) {
     headerTabs.innerHTML = generateHeaderTabs(activePage);
   }
 
-  // Set user name in greeting & sidebar profile button
+  // Set user name in greeting, dynamic bio slots & sidebar profile button
   const user = getUserData();
   const greetingEl = document.getElementById('user-greeting');
   if (greetingEl) {
     greetingEl.textContent = `Hai, ${user.name.split(' ')[0]}!`;
   }
+  document.querySelectorAll('[data-user-name]').forEach(el => { el.textContent = user.name; });
+  document.querySelectorAll('[data-user-nim]').forEach(el => { el.textContent = user.nim; });
   const profileBtn = document.getElementById('sidebar-profile-btn');
   if (profileBtn) {
     profileBtn.addEventListener('click', () => {
@@ -406,8 +424,53 @@ function initPageShell(activePage) {
   initGlobalSearch();
   initWeb3HeaderPill(user);
   init3DEffects();
+  initProgressAnimations();
 
   return true;
+}
+
+// ============================================================
+// PROGRESS BAR & SVG GAUGE LOAD ANIMATIONS
+// ============================================================
+function initProgressAnimations() {
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const barNodes = new Set(document.querySelectorAll('[data-target]'));
+  document.querySelectorAll('.rounded-full.overflow-hidden > div').forEach(el => {
+    if (el.dataset.target || /width:\s*[\d.]+%/.test(el.getAttribute('style') || '')) {
+      barNodes.add(el);
+    }
+  });
+
+  const bars = Array.from(barNodes);
+  bars.forEach((bar, idx) => {
+    const rawTarget = bar.dataset.target || (bar.style.width || '').replace('%', '').trim();
+    const targetPct = Math.max(0, Math.min(100, parseFloat(rawTarget) || 0));
+    bar.dataset.target = String(targetPct);
+    if (prefersReduced) {
+      bar.style.width = targetPct + '%';
+      return;
+    }
+    bar.style.width = '0%';
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        bar.style.width = targetPct + '%';
+      }, 120 + idx * 80);
+    });
+  });
+
+  const gauges = document.querySelectorAll('svg circle.gauge-circle');
+  gauges.forEach((circle, idx) => {
+    const dashArray = parseFloat(circle.getAttribute('stroke-dasharray') || '163');
+    if (prefersReduced || Number.isNaN(dashArray)) return;
+    circle.style.strokeDashoffset = String(dashArray);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const latestOffset = parseFloat(circle.getAttribute('stroke-dashoffset') || '0');
+        circle.style.strokeDashoffset = String(Number.isNaN(latestOffset) ? 0 : latestOffset);
+        circle.dataset.gaugeReady = '1';
+      }, 160 + idx * 90);
+    });
+  });
 }
 
 // ============================================================
@@ -766,6 +829,10 @@ const UPBRealtime = {
     if (UPB_SYNC_CHANNEL) {
       UPB_SYNC_CHANNEL.postMessage({ type: 'state_updated', state: next });
     }
+    if (window.UPBSupabase && window.UPBSupabase.isConfigured()) {
+      const nim = localStorage.getItem('upb_user_nim') || '312210542';
+      window.UPBSupabase.pushStudentMeta(nim, next);
+    }
     return next;
   },
 
@@ -786,9 +853,157 @@ const UPBRealtime = {
     });
   },
 
-  markTaskSubmitted(titleText) {
+  submitStudentPresensi(tokenInput) {
+    const user = getUserData();
+    const nim = user.nim || '312210542';
+    const name = user.name || 'Arni Yuniarni';
+    const dosenState = this.getDosenState();
+    let recordedCourse = null;
+
+    if (dosenState && Array.isArray(dosenState.classes)) {
+      const openClasses = dosenState.classes.filter(c => c.sessionOpen);
+      if (openClasses.length > 0) {
+        const cleanToken = (tokenInput || '').trim();
+        let targetClass = openClasses[0];
+        if (cleanToken) {
+          const matched = openClasses.find(c => c.token === cleanToken);
+          if (!matched) {
+            return { ok: false, message: 'Kode token presensi tidak sesuai dengan sesi dosen yang aktif.' };
+          }
+          targetClass = matched;
+        }
+        const student = (targetClass.students || []).find(s => s.nim === nim);
+        if (student) {
+          student.status = 'Hadir';
+        } else {
+          targetClass.students = targetClass.students || [];
+          targetClass.students.push({ nim, name, status: 'Hadir' });
+        }
+        recordedCourse = targetClass.course;
+        try {
+          localStorage.setItem('upb_dosen_state_v1', JSON.stringify(dosenState));
+          if (UPB_SYNC_CHANNEL) {
+            UPB_SYNC_CHANNEL.postMessage({ type: 'dosen_state_updated', state: dosenState });
+          }
+          if (window.UPBSupabase && window.UPBSupabase.isConfigured()) {
+            window.UPBSupabase.pushDosenState(dosenState);
+          }
+        } catch (_) {}
+      }
+    }
+
+    this.incrementPresensi();
+    return {
+      ok: true,
+      course: recordedCourse,
+      message: recordedCourse
+        ? `Kehadiran untuk ${recordedCourse} tercatat & tersinkron ke portal dosen!`
+        : 'Kehadiran Anda tercatat di SIAKAD UPB!'
+    };
+  },
+
+  markTaskSubmitted(titleText, fileName, courseText, fileMeta) {
+    const user = getUserData();
+    const nim = user.nim || '312210542';
+    const name = user.name || 'Arni Yuniarni';
+    const cleanTitle = (titleText || 'Tugas Mahasiswa').trim();
+    const cleanCourse = (courseText || 'Mata Kuliah').trim();
+    const target = cleanTitle.toLowerCase();
+    const fileLabel = (fileName || '').trim() || 'berkas-tugas.pdf';
+    const meta = fileMeta || {};
+
+    // Simpan ke antrean submisi agar tetap terbaca walau dosen belum pernah membuka portal dosen
+    try {
+      const qRaw = localStorage.getItem('upb_pending_submissions_v1');
+      const queue = qRaw ? JSON.parse(qRaw) : [];
+      const qIdx = queue.findIndex(q => q.nim === nim && q.title.toLowerCase() === target);
+      const entry = {
+        nim,
+        name,
+        title: cleanTitle,
+        course: cleanCourse,
+        kelas: user.kelas || 'TI.22.A4',
+        file: fileLabel,
+        fileData: meta.fileData || null,
+        fileType: meta.fileType || null,
+        fileSize: meta.fileSize || null,
+        repoUrl: meta.repoUrl || '',
+        studentNote: meta.studentNote || '',
+        submittedAt: 'Baru saja'
+      };
+      if (qIdx >= 0) queue[qIdx] = entry;
+      else queue.unshift(entry);
+      localStorage.setItem('upb_pending_submissions_v1', JSON.stringify(queue));
+    } catch (_) {}
+
+    // Sinkronkan langsung ke portal dosen jika state dosen sudah ada
+    const dosenState = this.getDosenState();
+    if (dosenState && Array.isArray(dosenState.assignments)) {
+      let asg = dosenState.assignments.find(a =>
+        target.includes(a.title.toLowerCase().slice(0, 12)) ||
+        a.title.toLowerCase().includes(target.slice(0, 12))
+      );
+      if (!asg) {
+        asg = {
+          id: 'asg-mhs-' + Date.now(),
+          title: cleanTitle,
+          course: cleanCourse,
+          kelas: user.kelas || 'TI.22.A4',
+          deadline: 'Terkumpul',
+          type: 'Tugas Mahasiswa',
+          submissions: []
+        };
+        dosenState.assignments.unshift(asg);
+      }
+      asg.submissions = asg.submissions || [];
+      const existing = asg.submissions.find(s => s.nim === nim);
+      if (existing) {
+        existing.file = fileLabel;
+        if (meta.fileUrl) existing.fileUrl = meta.fileUrl;
+        if (meta.fileData) {
+          existing.fileData = meta.fileData;
+          existing.fileType = meta.fileType;
+          existing.fileSize = meta.fileSize;
+        }
+        if (meta.repoUrl) existing.repoUrl = meta.repoUrl;
+        if (meta.studentNote) existing.studentNote = meta.studentNote;
+        existing.submittedAt = 'Baru saja';
+        existing.status = 'pending';
+        existing.score = null;
+      } else {
+        asg.submissions.unshift({
+          nim,
+          name,
+          file: fileLabel,
+          fileUrl: meta.fileUrl || null,
+          fileData: meta.fileData || null,
+          fileType: meta.fileType || null,
+          fileSize: meta.fileSize || null,
+          repoUrl: meta.repoUrl || '',
+          studentNote: meta.studentNote || '',
+          submittedAt: 'Baru saja',
+          score: null,
+          feedback: '',
+          status: 'pending'
+        });
+      }
+      try {
+        localStorage.setItem('upb_dosen_state_v1', JSON.stringify(dosenState));
+        if (UPB_SYNC_CHANNEL) {
+          UPB_SYNC_CHANNEL.postMessage({ type: 'dosen_state_updated', state: dosenState });
+        }
+        if (window.UPBSupabase && window.UPBSupabase.isConfigured()) {
+          window.UPBSupabase.pushDosenState(dosenState);
+        }
+      } catch (_) {
+        // Fallback jika kuota localStorage penuh karena fileData besar
+        if (existing) delete existing.fileData;
+        else if (asg.submissions[0]) delete asg.submissions[0].fileData;
+        try { localStorage.setItem('upb_dosen_state_v1', JSON.stringify(dosenState)); } catch (__) {}
+      }
+    }
+
     return this.updateState(s => {
-      const target = (titleText || '').toLowerCase();
       const found = s.tasks.find(t => t.status === 'pending' && target.includes(t.title.toLowerCase().slice(0, 12)));
       if (found) {
         found.status = 'submitted';
@@ -819,6 +1034,15 @@ const UPBRealtime = {
       s.paStatus = status;
       return s;
     });
+  },
+
+  getDosenState() {
+    try {
+      const raw = localStorage.getItem('upb_dosen_state_v1');
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
   }
 };
 
@@ -826,14 +1050,14 @@ window.UPBRealtime = UPBRealtime;
 
 if (UPB_SYNC_CHANNEL) {
   UPB_SYNC_CHANNEL.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'state_updated') {
-      UPBRealtime._notify(e.data.state);
+    if (e.data && (e.data.type === 'state_updated' || e.data.type === 'dosen_state_updated')) {
+      UPBRealtime._notify(UPBRealtime.getState());
     }
   });
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key === UPB_STATE_KEY && e.newValue) {
-    try { UPBRealtime._notify(JSON.parse(e.newValue)); } catch (_) {}
+  if ((e.key === UPB_STATE_KEY || e.key === 'upb_dosen_state_v1') && e.newValue) {
+    UPBRealtime._notify(UPBRealtime.getState());
   }
 });

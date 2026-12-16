@@ -9,7 +9,7 @@ tailwind.config = {
     extend: {
       /* ── Font ─────────────────────────────────────────────── */
       fontFamily: {
-        sans: ['system-ui', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif']
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif']
       },
 
       /* ── Warna ────────────────────────────────────────────── */

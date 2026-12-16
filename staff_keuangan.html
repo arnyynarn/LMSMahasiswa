@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link rel="icon" type="image/png" href="assets/img/logo-upb.png"/>
+<title>Keuangan &amp; Verifikasi UKT - Portal Staff UPB</title>
+<meta name="description" content="Kelola verifikasi pembayaran UKT dan tagihan mahasiswa Universitas Pelita Bangsa."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+        colors: {
+          indigo: { 50:'#EAF1FF',100:'#DBE7FF',200:'#BFD6FF',300:'#93B4F8',400:'#5B82E8',500:'#1D4ED8',600:'#0B1E7A',700:'#07145A',800:'#06104A',900:'#040B36',950:'#020624' }
+        },
+        boxShadow: {
+          'soft':'0 10px 35px -5px rgba(99,102,241,0.07),0 4px 12px -2px rgba(0,0,0,0.04)'
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="css/main.css?v=20261216"/>
+</head>
+<body class="m-0 p-0 text-slate-800 bg-[#f8f9fe] antialiased selection:bg-indigo-500 selection:text-white min-h-screen lg:h-screen w-full lg:overflow-hidden flex">
+
+<main class="w-full min-h-screen lg:h-screen flex flex-row bg-white relative lg:overflow-hidden">
+  <div id="sidebar-container" class="h-full shrink-0 flex"></div>
+
+  <div class="flex-1 flex flex-col min-h-screen lg:h-full px-4 sm:px-6 lg:px-10 py-6 overflow-y-auto custom-scroll pb-10">
+    <header class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 shrink-0">
+      <nav id="header-tabs" class="flex items-center"></nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-open-invoice" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+          <span class="material-symbols-outlined text-[16px]">add</span>
+          <span>Buat Tagihan Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="mt-6 mb-5 flex flex-wrap items-center justify-between gap-4 anim-fade-up">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Keuangan &amp; Verifikasi UKT</h1>
+        <p class="text-xs text-slate-500 mt-1">Verifikasi bukti bayar mahasiswa dan terbitkan tagihan semester.</p>
+      </div>
+      <div id="ukt-filters" class="flex flex-wrap gap-1.5"></div>
+    </section>
+
+    <section class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft anim-fade-up">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <input id="ukt-search" type="text" placeholder="Cari nama mahasiswa, NIM, atau keterangan..." class="w-full sm:w-80 rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500"/>
+        <span id="ukt-summary-label" class="text-xs font-semibold text-slate-500"></span>
+      </div>
+      <div id="ukt-list" class="space-y-3"></div>
+    </section>
+  </div>
+</main>
+
+<!-- Modal Buat Tagihan -->
+<div id="modal-invoice" class="fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 relative">
+    <button type="button" id="btn-close-invoice" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-xs font-bold">✕</button>
+    <h3 class="text-lg font-bold text-slate-900">Terbitkan Tagihan Mahasiswa</h3>
+    <p class="text-xs text-slate-500 mt-0.5">Tambahkan tagihan UKT atau biaya administrasi baru.</p>
+
+    <form id="form-invoice" class="mt-4 space-y-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Mahasiswa</label>
+        <select id="inv-mhs" class="w-full rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="312210542|Arni Yuniarni|TI.22.A4">312210542 - Arni Yuniarni (TI.22.A4)</option>
+          <option value="312210543|Bagus Pratama|TI.22.A4">312210543 - Bagus Pratama (TI.22.A4)</option>
+          <option value="312210544|Citra Lestari|TI.22.A4">312210544 - Citra Lestari (TI.22.A4)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tagihan</label>
+        <input id="inv-title" type="text" required placeholder="Contoh: Biaya Wisuda / Sertifikasi" class="w-full rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500"/>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+          <input id="inv-amount" type="number" min="10000" step="5000" required value="500000" class="w-full rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500"/>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kanal Bayar</label>
+          <select id="inv-method" class="w-full rounded-xl border-slate-200 text-xs focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="BRI Virtual Account">BRI Virtual Account</option>
+            <option value="BCA Virtual Account">BCA Virtual Account</option>
+            <option value="QRIS Kampus UPB">QRIS Kampus UPB</option>
+          </select>
+        </div>
+      </div>
+      <div class="pt-2 flex justify-end gap-2">
+        <button type="button" id="btn-cancel-invoice" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Terbitkan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase_config.js?v=20261216"></script>
+<script src="js/supabase_sync.js?v=20261216"></script>
+<script src="js/staff_shared.js?v=20261216"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!initStaffLayout('keuangan')) return;
+
+    let filterStatus = 'all';
+    let searchQ = '';
+    const formatRupiah = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    const modal = document.getElementById('modal-invoice');
+    const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+    document.getElementById('btn-open-invoice').addEventListener('click', () => {
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    });
+    document.getElementById('btn-close-invoice').addEventListener('click', closeModal);
+    document.getElementById('btn-cancel-invoice').addEventListener('click', closeModal);
+
+    document.getElementById('form-invoice').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const [nim, name, kelas] = document.getElementById('inv-mhs').value.split('|');
+      const title = document.getElementById('inv-title').value.trim();
+      const amount = Number(document.getElementById('inv-amount').value || 0);
+      const method = document.getElementById('inv-method').value;
+      if (!title || amount <= 0) return;
+
+      UPBStaffStore.updateState(st => {
+        st.payments.unshift({
+          id: 'inv-' + Date.now(),
+          nim,
+          name,
+          kelas,
+          title,
+          amount,
+          method,
+          date: 'Baru saja',
+          status: 'pending'
+        });
+        return st;
+      });
+      document.getElementById('form-invoice').reset();
+      closeModal();
+      showGlobalToast('success', 'Tagihan Diterbitkan', `Tagihan "${title}" untuk ${name} berhasil dibuat.`);
+    });
+
+    document.getElementById('ukt-search').addEventListener('input', (e) => {
+      searchQ = e.target.value.toLowerCase().trim();
+      renderPage(UPBStaffStore.getState());
+    });
+
+    function renderFilters() {
+      const container = document.getElementById('ukt-filters');
+      const opts = [
+        { key: 'all', label: 'Semua' },
+        { key: 'pending', label: 'Menunggu' },
+        { key: 'verified', label: 'Lunas' },
+        { key: 'rejected', label: 'Ditolak' }
+      ];
+      container.innerHTML = opts.map(o => {
+        const act = filterStatus === o.key;
+        return `<button type="button" data-filter="${o.key}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${act ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${o.label}</button>`;
+      }).join('');
+
+      container.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterStatus = btn.getAttribute('data-filter');
+          renderFilters();
+          renderPage(UPBStaffStore.getState());
+        });
+      });
+    }
+
+    function renderPage(state) {
+      const list = state.payments.filter(p => {
+        const matchesStatus = filterStatus === 'all' || p.status === filterStatus;
+        const matchesSearch = !searchQ || `${p.name} ${p.nim} ${p.title} ${p.method}`.toLowerCase().includes(searchQ);
+        return matchesStatus && matchesSearch;
+      });
+
+      document.getElementById('ukt-summary-label').textContent = `Menampilkan ${list.length} dari ${state.payments.length} transaksi`;
+      const container = document.getElementById('ukt-list');
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-8 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500">Tidak ada transaksi pembayaran yang cocok.</div>`;
+        return;
+      }
+
+      const badgeMap = {
+        pending: { cls: 'bg-amber-100 text-amber-800', txt: 'Menunggu Verifikasi' },
+        verified: { cls: 'bg-emerald-100 text-emerald-800', txt: 'Lunas / Terverifikasi' },
+        rejected: { cls: 'bg-rose-100 text-rose-800', txt: 'Ditolak' }
+      };
+
+      container.innerHTML = list.map(p => {
+        const b = badgeMap[p.status] || badgeMap.pending;
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-bold text-slate-900">${p.name}</h3>
+                <span class="font-mono text-[11px] text-slate-500">${p.nim}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.cls}">${b.txt}</span>
+              </div>
+              <p class="text-xs font-semibold text-indigo-700 mt-1">${p.title} — <span class="text-slate-900 font-extrabold">${formatRupiah(p.amount)}</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${p.method} • ${p.date}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${p.status !== 'verified' ? `<button type="button" data-set-status="verified" data-inv-id="${p.id}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Verifikasi Lunas</button>` : ''}
+              ${p.status !== 'rejected' ? `<button type="button" data-set-status="rejected" data-inv-id="${p.id}" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">Tolak</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-set-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-inv-id');
+          const status = btn.getAttribute('data-set-status');
+          UPBStaffStore.updateState(st => {
+            const inv = st.payments.find(x => x.id === id);
+            if (inv) inv.status = status;
+            return st;
+          });
+          showGlobalToast(
+            status === 'verified' ? 'success' : 'warning',
+            status === 'verified' ? 'Tagihan Lunas' : 'Tagihan Ditolak',
+            status === 'verified' ? 'Status pembayaran mahasiswa disahkan lunas.' : 'Pembayaran ditolak dan menunggu konfirmasi ulang.'
+          );
+        });
+      });
+    }
+
+    renderFilters();
+    renderPage(UPBStaffStore.getState());
+    UPBStaffStore.subscribe(renderPage);
+  });
+</script>
+</body>
+</html>

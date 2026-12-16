@@ -10,7 +10,7 @@
     content="Portal Single Sign-On terpadu untuk SIAKAD dan Smart LMS Universitas Pelita Bangsa." />
   <link href="https://fonts.googleapis.com" rel="preconnect" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -23,13 +23,13 @@
             langit: '#EAF1FF'
           },
           fontFamily: {
-            sans: ['Poppins', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif']
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif']
           }
         }
       }
     };
   </script>
-  <link rel="stylesheet" href="css/login.css" />
+  <link rel="stylesheet" href="css/login.css?v=20261216" />
 </head>
 
 <body class="bg-[#050816] text-slate-100 font-sans antialiased">
@@ -223,9 +223,10 @@
         <p class="text-sm text-slate-400">Enter to continue your studies.</p>
 
         <!-- Tab Peran Web3 -->
-        <div role="tablist" aria-label="Masuk sebagai" class="tablist-3d mt-5 grid grid-cols-2 gap-1.5">
+        <div role="tablist" aria-label="Masuk sebagai" class="tablist-3d mt-5 grid grid-cols-3 gap-1.5">
           <button type="button" role="tab" id="tabMhs" aria-selected="true" class="tab-3d">Student</button>
-          <button type="button" role="tab" id="tabDosen" aria-selected="false" class="tab-3d">Lecturer &amp; Staff</button>
+          <button type="button" role="tab" id="tabDosen" aria-selected="false" class="tab-3d">Lecturer</button>
+          <button type="button" role="tab" id="tabStaff" aria-selected="false" class="tab-3d">Staff</button>
         </div>
 
         <!-- Kotak Alert Error Umum -->
@@ -268,6 +269,7 @@
               </button>
             </div>
             <p id="errSandi" class="hidden text-xs text-rose-400 mt-1.5"></p>
+            <p class="text-[11px] text-slate-400 mt-1.5">Wajib min. 8 karakter: huruf besar, kecil, angka, &amp; simbol.</p>
           </div>
 
           <div class="flex items-center justify-between text-sm">
@@ -310,12 +312,26 @@
         <p class="mt-6 text-center text-xs text-slate-400">Mahasiswa baru? <a href="#aktivasi"
             class="font-semibold text-amber-300 hover:underline">Aktivasi akun</a> • <a href="https://wa.me/6281299008812"
             class="font-semibold text-blue-300 hover:underline">Hubungi BAAK</a></p>
+
+        <details class="mt-4 rounded-xl border border-slate-700/60 bg-slate-900/60 px-3.5 py-2.5 text-[11px] text-slate-300">
+          <summary class="cursor-pointer font-semibold text-amber-300 select-none">Panduan Akun Uji Coba &amp; Keamanan SSO</summary>
+          <div class="mt-2 space-y-1.5 text-slate-300/90 leading-relaxed">
+            <p><strong class="text-white">Mahasiswa (NIM 9 digit):</strong> <span class="font-mono text-cyan-300">312210542</span> / <span class="font-mono text-amber-300">Mhs@2026!</span></p>
+            <p><strong class="text-white">Dosen (NIDN 10–18 digit):</strong> <span class="font-mono text-cyan-300">0415088502</span> / <span class="font-mono text-amber-300">Dosen@2026!</span></p>
+            <p><strong class="text-white">Staff (NIP 10–18 digit):</strong> <span class="font-mono text-cyan-300">1992041001</span> / <span class="font-mono text-amber-300">Staff@2026!</span></p>
+            <p class="text-[10px] text-slate-400">Aturan: Maks. 3x gagal login (kunci 30 detik), isolasi peran ketat, dan verifikasi 2FA pada Masuk Cepat.</p>
+          </div>
+        </details>
+
         <p class="mt-3 text-center font-mono-w3 text-[11px] text-slate-500">© 2026 Universitas Pelita Bangsa</p>
       </div>
     </main>
   </div>
 
-  <script src="js/login.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase_config.js?v=20261216"></script>
+  <script src="js/supabase_sync.js?v=20261216"></script>
+  <script src="js/login.js?v=20261216"></script>
 </body>
 
 </html>

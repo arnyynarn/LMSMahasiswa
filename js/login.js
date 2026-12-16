@@ -3,10 +3,135 @@
  * Mempertahankan penyimpanan sesi localStorage dan alur redirect proyek asli.
  */
 
-/* Redirect langsung jika sesi sudah aktif */
-if (localStorage.getItem('upb_logged_in') === 'true') {
-  window.location.replace('dashboard.html');
-}
+const ROLE_HOME_PAGES = {
+  mahasiswa: 'dashboard.html',
+  dosen: 'dosen_dashboard.html',
+  staff: 'staff_dashboard.html'
+};
+
+/* Redirect langsung jika sesi masih aktif dan valid */
+(function checkExistingSession() {
+  const loggedIn = localStorage.getItem('upb_logged_in') === 'true';
+  const token = localStorage.getItem('upb_session_token') || '';
+  const expires = Number(localStorage.getItem('upb_session_expires') || 0);
+  if (loggedIn && token.startsWith('upb_v2_') && Date.now() < expires) {
+    const roleAktif = localStorage.getItem('upb_user_role');
+    window.location.replace(ROLE_HOME_PAGES[roleAktif] || 'dashboard.html');
+  } else if (loggedIn || token) {
+    localStorage.removeItem('upb_logged_in');
+    localStorage.removeItem('upb_session_token');
+    localStorage.removeItem('upb_session_expires');
+  }
+})();
+
+const ROLE_CONFIG = {
+  mahasiswa: {
+    label: 'Mahasiswa',
+    idLabel: 'NIM',
+    idName: 'NIM',
+    placeholder: 'Contoh: 312210542 (9 digit)',
+    regex: /^\d{9}$/,
+    formatErr: 'Format NIM tidak valid (wajib tepat 9 digit angka, contoh: 312210542).',
+    homePage: 'dashboard.html',
+    resetMsg: 'Untuk reset kata sandi, silakan hubungi BAAK UPB (WhatsApp: +62 812-9900-8812) dengan menyertakan NIM.',
+    aktivasiMsg: 'Aktivasi akun mahasiswa baru dilakukan melalui loket BAAK atau email resmi kampus (@mhs.pelitabangsa.ac.id).'
+  },
+  dosen: {
+    label: 'Dosen',
+    idLabel: 'NIP / NIDN',
+    idName: 'NIP/NIDN',
+    placeholder: 'Contoh: 0415088502 (10–18 digit)',
+    regex: /^\d{10,18}$/,
+    formatErr: 'Format NIP/NIDN tidak valid (wajib 10–18 digit angka).',
+    homePage: 'dosen_dashboard.html',
+    resetMsg: 'Untuk reset kata sandi dosen, silakan hubungi LPPTI / BAAK UPB (WhatsApp: +62 812-9900-8812) dengan menyertakan NIDN/NIP.',
+    aktivasiMsg: 'Aktivasi akun dosen baru dilakukan melalui bagian Kepegawaian / LPPTI menggunakan email resmi (@pelitabangsa.ac.id).'
+  },
+  staff: {
+    label: 'Staff',
+    idLabel: 'NIP / ID Staff',
+    idName: 'NIP/ID Staff',
+    placeholder: 'Contoh: 1992041001 (10–18 digit)',
+    regex: /^\d{10,18}$/,
+    formatErr: 'Format NIP/ID Staff tidak valid (wajib 10–18 digit angka).',
+    homePage: 'staff_dashboard.html',
+    resetMsg: 'Untuk reset kata sandi staff, silakan hubungi Kepegawaian / LPPTI UPB (WhatsApp: +62 812-9900-8812) dengan menyertakan NIP.',
+    aktivasiMsg: 'Aktivasi akun staff baru dilakukan melalui bagian Kepegawaian / SDM menggunakan email resmi (@pelitabangsa.ac.id).'
+  }
+};
+
+const AKUN_TERDAFTAR = {
+  mahasiswa: {
+    '312210542': {
+      pass: 'Mhs@2026!',
+      name: 'Arni Yuniarni',
+      prodi: 'S1 Teknik Informatika',
+      kelas: 'TI.22.A4',
+      semester: '6',
+      email: 'arni.312210542@mhs.pelitabangsa.ac.id'
+    },
+    '312210543': {
+      pass: 'Mhs@2026!',
+      name: 'Bagus Pratama',
+      prodi: 'S1 Teknik Informatika',
+      kelas: 'TI.22.A4',
+      semester: '6',
+      email: 'bagus.312210543@mhs.pelitabangsa.ac.id'
+    },
+    '312210544': {
+      pass: 'Mhs@2026!',
+      name: 'Citra Lestari',
+      prodi: 'S1 Teknik Informatika',
+      kelas: 'TI.22.A4',
+      semester: '6',
+      email: 'citra.312210544@mhs.pelitabangsa.ac.id'
+    }
+  },
+  dosen: {
+    '0415088502': {
+      pass: 'Dosen@2026!',
+      name: 'Dr. Hendra Saputra, M.Kom',
+      prodi: 'S1 Teknik Informatika',
+      kelas: 'Lektor Kepala • Dosen Wali',
+      semester: 'Genap 2025/2026',
+      email: 'hendra.saputra@pelitabangsa.ac.id'
+    },
+    '0420058801': {
+      pass: 'Dosen@2026!',
+      name: 'Asep Sujana, M.Kom',
+      prodi: 'S1 Teknik Informatika',
+      kelas: 'Lektor • Pengampu Web',
+      semester: 'Genap 2025/2026',
+      email: 'asep.sujana@pelitabangsa.ac.id'
+    },
+    '0408117903': {
+      pass: 'Dosen@2026!',
+      name: 'Prof. Dr. Wahyudi Pratama, M.Cs.',
+      prodi: 'S1 Teknik Informatika',
+      kelas: 'Guru Besar AI',
+      semester: 'Genap 2025/2026',
+      email: 'wahyudi.pratama@pelitabangsa.ac.id'
+    }
+  },
+  staff: {
+    '1992041001': {
+      pass: 'Staff@2026!',
+      name: 'Rina Marlina, S.Kom',
+      prodi: 'Biro Administrasi Akademik (BAAK)',
+      kelas: 'Staff Layanan Akademik',
+      semester: 'Genap 2025/2026',
+      email: 'rina.baak@pelitabangsa.ac.id'
+    },
+    '1995082202': {
+      pass: 'Staff@2026!',
+      name: 'Dedi Kurniawan, S.E.',
+      prodi: 'Biro Keuangan & UKT',
+      kelas: 'Staff Verifikasi Pembayaran',
+      semester: 'Genap 2025/2026',
+      email: 'dedi.keuangan@pelitabangsa.ac.id'
+    }
+  }
+};
 
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('loginForm');
@@ -15,6 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const labelNim = document.getElementById('labelNim');
   const tabMhs = document.getElementById('tabMhs');
   const tabDosen = document.getElementById('tabDosen');
+  const tabStaff = document.getElementById('tabStaff');
   const toggleBtn = document.getElementById('toggleSandi');
   const btnMasuk = document.getElementById('login-btn');
   const teksMasuk = document.getElementById('login-btn-text');
@@ -24,20 +150,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let peranAktif = 'mahasiswa';
 
-  /* ── Pindah tab peran (Mahasiswa / Dosen & staff) ───────── */
+  /* ── Pindah tab peran (Mahasiswa / Dosen / Staff) ───────── */
   function pilihPeran(peran) {
-    peranAktif = peran;
-    const isDosen = peran === 'dosen';
+    peranAktif = ROLE_CONFIG[peran] ? peran : 'mahasiswa';
+    const cfg = ROLE_CONFIG[peranAktif];
 
-    tabMhs.setAttribute('aria-selected', String(!isDosen));
-    tabDosen.setAttribute('aria-selected', String(isDosen));
+    const tabMap = { mahasiswa: tabMhs, dosen: tabDosen, staff: tabStaff };
+    Object.entries(tabMap).forEach(([key, el]) => {
+      if (!el) return;
+      el.setAttribute('aria-selected', String(key === peranAktif));
+      el.className = 'tab-3d';
+    });
 
-    tabMhs.className = 'tab-3d';
-    tabDosen.className = 'tab-3d';
-
-    labelNim.textContent = isDosen ? 'NIP / NIDN' : 'NIM';
-    nimInput.placeholder = isDosen ? 'Masukkan NIP atau NIDN' : 'Contoh: 312210542';
+    if (labelNim) labelNim.textContent = cfg.idLabel;
+    if (nimInput) nimInput.placeholder = cfg.placeholder;
     setError(nimInput, errNim, '');
+    setError(sandiInput, errSandi, '');
+    if (typeof getLockRemainingSec === 'function' && getLockRemainingSec() <= 0) {
+      tampilAlert('');
+    }
   }
 
   /* ── Efek 3D Interaktif, Spotlight & Canvas Partikel Web3 ── */
@@ -269,7 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           ctx.globalAlpha = 0.65;
           ctx.fillStyle = c.color;
-          ctx.font = '700 9px "JetBrains Mono", monospace';
+          ctx.font = '700 9px "Plus Jakarta Sans", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(c.label, c.x, c.y);
@@ -322,6 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (tabMhs) tabMhs.addEventListener('click', () => pilihPeran('mahasiswa'));
   if (tabDosen) tabDosen.addEventListener('click', () => pilihPeran('dosen'));
+  if (tabStaff) tabStaff.addEventListener('click', () => pilihPeran('staff'));
 
   /* ── Tampilkan / sembunyikan kata sandi ─────────────────── */
   if (toggleBtn && sandiInput) {
@@ -363,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function setLoading(aktif) {
     if (!btnMasuk || !teksMasuk) return;
     btnMasuk.disabled = aktif;
-    teksMasuk.textContent = aktif ? 'Memproses...' : 'Masuk';
+    teksMasuk.textContent = aktif ? 'Memproses...' : 'Login';
 
     const spinnerAda = btnMasuk.querySelector('.spinner');
     if (aktif && !spinnerAda) {
@@ -389,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (linkLupa) {
     linkLupa.addEventListener('click', (e) => {
       e.preventDefault();
-      tampilAlert('Untuk reset kata sandi, silakan hubungi BAAK UPB (WhatsApp: +62 812-9900-8812) dengan menyertakan NIM.');
+      tampilAlert((ROLE_CONFIG[peranAktif] || ROLE_CONFIG.mahasiswa).resetMsg);
     });
   }
 
@@ -397,61 +529,244 @@ document.addEventListener('DOMContentLoaded', () => {
   if (linkAktivasi) {
     linkAktivasi.addEventListener('click', (e) => {
       e.preventDefault();
-      tampilAlert('Aktivasi akun mahasiswa baru dilakukan melalui loket BAAK atau email resmi kampus (@mhs.pelitabangsa.ac.id).');
+      tampilAlert((ROLE_CONFIG[peranAktif] || ROLE_CONFIG.mahasiswa).aktivasiMsg);
     });
   }
 
-  /* ── Helper alamat wallet Web3 deterministik dari NIM ───── */
+  /* ── Kebijakan Keamanan & Penguncian (Rate-Limit) ───────── */
+  const MAX_GAGAL = 3;
+  const DURASI_KUNCI_MS = 30 * 1000;
+  const LOCK_KEY = 'upb_login_lock_until';
+  const FAIL_KEY = 'upb_login_fail_count';
+  const REMEMBER_KEY = 'upb_remember_id';
+  const REMEMBER_ROLE_KEY = 'upb_remember_role';
+
+  const rememberCheckbox = form ? form.querySelector('input[name="remember_me"]') : null;
+  let lockTimer = null;
+
+  function getLockRemainingSec() {
+    const until = Number(localStorage.getItem(LOCK_KEY) || 0);
+    const diff = until - Date.now();
+    return diff > 0 ? Math.ceil(diff / 1000) : 0;
+  }
+
+  function updateLockUI() {
+    const rem = getLockRemainingSec();
+    const btnMetaMaskEl = document.getElementById('btnWalletMetaMask');
+    const btnDidEl = document.getElementById('btnWalletDid');
+    if (rem > 0) {
+      if (btnMasuk) btnMasuk.disabled = true;
+      if (btnMetaMaskEl) btnMetaMaskEl.disabled = true;
+      if (btnDidEl) btnDidEl.disabled = true;
+      if (teksMasuk) teksMasuk.textContent = `Terkunci (${rem}d)`;
+      tampilAlert(`Terlalu banyak percobaan login gagal. Akun dikunci sementara selama ${rem} detik.`);
+      if (!lockTimer) {
+        lockTimer = setInterval(() => {
+          const left = getLockRemainingSec();
+          if (left <= 0) {
+            clearInterval(lockTimer);
+            lockTimer = null;
+            localStorage.removeItem(LOCK_KEY);
+            localStorage.setItem(FAIL_KEY, '0');
+            if (btnMasuk) btnMasuk.disabled = false;
+            if (btnMetaMaskEl) btnMetaMaskEl.disabled = false;
+            if (btnDidEl) btnDidEl.disabled = false;
+            if (teksMasuk) teksMasuk.textContent = 'Login';
+            tampilAlert('');
+          } else {
+            if (teksMasuk) teksMasuk.textContent = `Terkunci (${left}d)`;
+            tampilAlert(`Terlalu banyak percobaan login gagal. Akun dikunci sementara selama ${left} detik.`);
+          }
+        }, 1000);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function recordFailedAttempt(reasonMsg) {
+    const fails = Number(localStorage.getItem(FAIL_KEY) || 0) + 1;
+    localStorage.setItem(FAIL_KEY, String(fails));
+    if (fails >= MAX_GAGAL) {
+      localStorage.setItem(LOCK_KEY, String(Date.now() + DURASI_KUNCI_MS));
+      updateLockUI();
+    } else {
+      const sisa = MAX_GAGAL - fails;
+      tampilAlert(`${reasonMsg} (Sisa percobaan: ${sisa}x sebelum dikunci 30 detik).`);
+    }
+  }
+
+  // Pulihkan NIM/NIDN jika Remember Me aktif
+  const savedId = localStorage.getItem(REMEMBER_KEY);
+  const savedRole = localStorage.getItem(REMEMBER_ROLE_KEY);
+  if (ROLE_CONFIG[savedRole]) {
+    pilihPeran(savedRole);
+  }
+  if (savedId && nimInput) {
+    nimInput.value = savedId;
+    if (rememberCheckbox) rememberCheckbox.checked = true;
+  }
+  updateLockUI();
+
+  /* ── Validasi Ketat Format ID & Kekuatan Kata Sandi ─────── */
+  function validateIdFormat(idStr, role) {
+    const cfg = ROLE_CONFIG[role] || ROLE_CONFIG.mahasiswa;
+    if (!idStr) return `${cfg.idLabel} wajib diisi.`;
+    if (/\s/.test(idStr)) return 'ID tidak boleh mengandung spasi.';
+    if (!cfg.regex.test(idStr)) return cfg.formatErr;
+    return '';
+  }
+
+  function findAccountInOtherRole(idStr, currentRole) {
+    for (const [roleKey, pool] of Object.entries(AKUN_TERDAFTAR)) {
+      if (roleKey !== currentRole && pool[idStr]) {
+        return ROLE_CONFIG[roleKey]?.label || roleKey;
+      }
+    }
+    return null;
+  }
+
+  function validatePasswordStrength(pwd, idStr) {
+    if (!pwd) return 'Kata sandi wajib diisi.';
+    if (pwd.length < 8) return 'Kata sandi minimal 8 karakter.';
+    if (/\s/.test(pwd)) return 'Kata sandi tidak boleh mengandung spasi.';
+    if (idStr && pwd.includes(idStr)) return 'Kata sandi tidak boleh mengandung NIM/NIDN Anda.';
+    if (!/[A-Z]/.test(pwd)) return 'Kata sandi wajib mengandung minimal 1 huruf besar (A-Z).';
+    if (!/[a-z]/.test(pwd)) return 'Kata sandi wajib mengandung minimal 1 huruf kecil (a-z).';
+    if (!/\d/.test(pwd)) return 'Kata sandi wajib mengandung minimal 1 angka (0-9).';
+    if (!/[^A-Za-z0-9]/.test(pwd)) return 'Kata sandi wajib mengandung minimal 1 simbol (misal: @, #, !, $).';
+    return '';
+  }
+
+  /* ── Helper alamat wallet Web3 deterministik dari NIM/NIDN ── */
   function deriveWallet(idStr) {
     const clean = (idStr || '312210542').replace(/\W/g, '');
     const suffix = clean.slice(-4).padStart(4, '0').toUpperCase();
     return `0x3122...${suffix}`;
   }
 
-  function completeWeb3Login(idPengguna, labelMethod) {
+  async function completeWeb3Login(idPengguna, labelMethod, account) {
     setLoading(true);
     tampilAlert('');
+    localStorage.removeItem(FAIL_KEY);
+    localStorage.removeItem(LOCK_KEY);
+
+    const cfg = ROLE_CONFIG[peranAktif] || ROLE_CONFIG.mahasiswa;
+    const remember = Boolean(rememberCheckbox && rememberCheckbox.checked);
+    const sessionDuration = remember ? 24 * 60 * 60 * 1000 : 2 * 60 * 60 * 1000;
+    const token = 'upb_v2_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+    if (remember) {
+      localStorage.setItem(REMEMBER_KEY, idPengguna);
+      localStorage.setItem(REMEMBER_ROLE_KEY, peranAktif);
+    } else {
+      localStorage.removeItem(REMEMBER_KEY);
+      localStorage.removeItem(REMEMBER_ROLE_KEY);
+    }
+
     localStorage.setItem('upb_logged_in', 'true');
+    localStorage.setItem('upb_session_token', token);
+    localStorage.setItem('upb_session_expires', String(Date.now() + sessionDuration));
     localStorage.setItem('upb_user_role', peranAktif);
-    localStorage.setItem('upb_user_name', peranAktif === 'dosen' ? 'Dosen UPB' : 'Arni Yuniarni');
+    localStorage.setItem('upb_user_name', account.name);
     localStorage.setItem('upb_user_nim', idPengguna);
-    localStorage.setItem('upb_user_prodi', 'S1 Teknik Informatika');
-    localStorage.setItem('upb_user_kelas', 'TI.22.A4');
-    localStorage.setItem('upb_user_semester', '6');
+    localStorage.setItem('upb_user_prodi', account.prodi);
+    localStorage.setItem('upb_user_kelas', account.kelas);
+    localStorage.setItem('upb_user_semester', account.semester);
     localStorage.setItem('upb_wallet_addr', deriveWallet(idPengguna));
     localStorage.setItem('upb_auth_method', labelMethod || 'UPB ID');
-    window.location.href = 'dashboard.html';
+
+    if (window.UPBSupabase && window.UPBSupabase.isConfigured()) {
+      await window.UPBSupabase.hydrateAll();
+    }
+
+    window.location.href = cfg.homePage;
   }
 
-  /* ── Quick Connect Web3 Wallet (MetaMask / UPB Passkey DID) */
+  /* ── Quick Connect (Wajib ID Terdaftar + Verifikasi 2FA) ── */
+  async function handleQuickAuth(methodName) {
+    if (updateLockUI()) return;
+    tampilAlert('');
+    const cfg = ROLE_CONFIG[peranAktif] || ROLE_CONFIG.mahasiswa;
+    const idPengguna = nimInput ? nimInput.value.trim() : '';
+
+    const pesanId = validateIdFormat(idPengguna, peranAktif);
+    setError(nimInput, errNim, pesanId);
+    if (pesanId) {
+      if (nimInput) nimInput.focus();
+      tampilAlert(`Untuk masuk dengan ${methodName}, masukkan terlebih dahulu ${cfg.idName} yang valid.`);
+      return;
+    }
+
+    let account = null;
+    if (window.UPBSupabase && window.UPBSupabase.isConfigured()) {
+      const sbRes = await window.UPBSupabase.findUser(peranAktif, idPengguna);
+      if (!sbRes.fallback) {
+        if (!sbRes.ok) {
+          if (sbRes.wrongRole) {
+            const otherLabel = ROLE_CONFIG[sbRes.wrongRole]?.label || sbRes.wrongRole;
+            recordFailedAttempt(`ID ${idPengguna} terdaftar sebagai ${otherLabel}, bukan pada tab peran ini.`);
+          } else {
+            recordFailedAttempt(`${cfg.idName} ${idPengguna} tidak terdaftar pada sistem SSO UPB.`);
+          }
+          return;
+        }
+        account = sbRes.account;
+      }
+    }
+
+    if (!account) {
+      const pool = AKUN_TERDAFTAR[peranAktif] || {};
+      account = pool[idPengguna];
+      if (!account) {
+        const otherLabel = findAccountInOtherRole(idPengguna, peranAktif);
+        if (otherLabel) {
+          recordFailedAttempt(`ID ${idPengguna} terdaftar sebagai ${otherLabel}, bukan pada tab peran ini.`);
+        } else {
+          recordFailedAttempt(`${cfg.idName} ${idPengguna} tidak terdaftar pada sistem SSO UPB.`);
+        }
+        return;
+      }
+    }
+
+    // Verifikasi 2FA (Kode Keamanan 6 digit) agar Quick Login tidak membypass autentikasi
+    const expectedOtp = idPengguna.slice(-6);
+    const enteredOtp = window.prompt(
+      `Verifikasi 2 Langkah (${methodName})\nAkun: ${account.name} (${account.email})\nMasukkan 6 digit kode verifikasi kampus (kode uji: ${expectedOtp}):`
+    );
+    if (enteredOtp === null) return;
+    if (enteredOtp.trim() !== expectedOtp) {
+      recordFailedAttempt('Kode verifikasi 2FA salah.');
+      return;
+    }
+
+    await completeWeb3Login(idPengguna, `${methodName} (2FA)`, account);
+  }
+
   const btnMetaMask = document.getElementById('btnWalletMetaMask');
   const btnDid = document.getElementById('btnWalletDid');
   if (btnMetaMask) {
-    btnMetaMask.addEventListener('click', () => {
-      const id = (nimInput && nimInput.value.trim()) || '312210542';
-      completeWeb3Login(id, 'MetaMask');
-    });
+    btnMetaMask.addEventListener('click', () => handleQuickAuth('Google UPB'));
   }
   if (btnDid) {
-    btnDid.addEventListener('click', () => {
-      const id = (nimInput && nimInput.value.trim()) || '312210542';
-      completeWeb3Login(id, 'UPB Passkey DID');
-    });
+    btnDid.addEventListener('click', () => handleQuickAuth('UPB Passkey DID'));
   }
 
-  /* ── Submit form login (alur asli proyek + Web3 wallet) ─── */
+  /* ── Submit form login dengan validasi & autentikasi ketat */
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (btnMasuk && btnMasuk.disabled) return; // Cegah kirim ganda
+      if (updateLockUI()) return;
+      if (btnMasuk && btnMasuk.disabled) return;
 
       tampilAlert('');
 
+      const cfg = ROLE_CONFIG[peranAktif] || ROLE_CONFIG.mahasiswa;
       const idPengguna = nimInput ? nimInput.value.trim() : '';
       const kataSandi = sandiInput ? sandiInput.value : '';
 
-      const pesanId = !idPengguna ? 'Kolom ini belum diisi' : '';
-      const pesanSandi = !kataSandi ? 'Kata sandi belum diisi' : '';
+      const pesanId = validateIdFormat(idPengguna, peranAktif);
+      const pesanSandi = validatePasswordStrength(kataSandi, idPengguna);
 
       setError(nimInput, errNim, pesanId);
       setError(sandiInput, errSandi, pesanSandi);
@@ -465,7 +780,53 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      completeWeb3Login(idPengguna, 'UPB ID');
+      let account = null;
+      if (window.UPBSupabase && window.UPBSupabase.isConfigured()) {
+        setLoading(true);
+        const sbAuth = await window.UPBSupabase.authenticate(peranAktif, idPengguna, kataSandi);
+        if (!sbAuth.fallback) {
+          if (!sbAuth.ok) {
+            setLoading(false);
+            if (sbAuth.wrongRole) {
+              const otherLabel = ROLE_CONFIG[sbAuth.wrongRole]?.label || sbAuth.wrongRole;
+              recordFailedAttempt(`ID ${idPengguna} memiliki akses peran ${otherLabel}, bukan ${cfg.label}. Silakan pindah tab peran.`);
+            } else if (sbAuth.wrongPassword) {
+              setError(sandiInput, errSandi, 'Kata sandi tidak cocok.');
+              sandiInput.focus();
+              recordFailedAttempt('Kata sandi salah.');
+            } else {
+              recordFailedAttempt(`${cfg.idName} atau kata sandi salah.`);
+            }
+            return;
+          }
+          account = sbAuth.account;
+        } else {
+          setLoading(false);
+        }
+      }
+
+      if (!account) {
+        const pool = AKUN_TERDAFTAR[peranAktif] || {};
+        account = pool[idPengguna];
+        if (!account) {
+          const otherLabel = findAccountInOtherRole(idPengguna, peranAktif);
+          if (otherLabel) {
+            recordFailedAttempt(`ID ${idPengguna} memiliki akses peran ${otherLabel}, bukan ${cfg.label}. Silakan pindah tab peran.`);
+          } else {
+            recordFailedAttempt(`${cfg.idName} atau kata sandi salah.`);
+          }
+          return;
+        }
+
+        if (account.pass !== kataSandi) {
+          setError(sandiInput, errSandi, 'Kata sandi tidak cocok.');
+          sandiInput.focus();
+          recordFailedAttempt('Kata sandi salah.');
+          return;
+        }
+      }
+
+      await completeWeb3Login(idPengguna, 'UPB ID', account);
     });
   }
 });

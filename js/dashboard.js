@@ -232,7 +232,12 @@
 
     if (pctEl) pctEl.textContent = `${pct}%`;
     if (sesEl) sesEl.textContent = `${hadir} / ${total} Sesi`;
-    if (circleEl) circleEl.setAttribute('stroke-dashoffset', String(offset));
+    if (circleEl) {
+      circleEl.setAttribute('stroke-dashoffset', String(offset));
+      if (circleEl.dataset.gaugeReady === '1') {
+        circleEl.style.strokeDashoffset = String(offset);
+      }
+    }
 
     const confirmBtn = document.getElementById('pa-confirm-btn');
     const reschedBtn = document.getElementById('pa-reschedule-btn');
@@ -267,13 +272,6 @@
 
     // Render awal dari store
     renderAll(UPBRealtime.getState());
-
-    // Animate progress bars smoothly
-    setTimeout(() => {
-      document.querySelectorAll('[data-target]').forEach(bar => {
-        bar.style.width = bar.dataset.target + '%';
-      });
-    }, 300);
 
     // Tombol Bersihkan / Pulihkan Pengumuman
     const clearBtn = document.getElementById('btn-clear-announcements');

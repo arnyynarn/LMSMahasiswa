@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link rel="icon" type="image/png" href="assets/img/logo-upb.png"/>
+<title>Dashboard Dosen - Portal Akademik &amp; Smart LMS UPB</title>
+<meta name="description" content="Dashboard Dosen Universitas Pelita Bangsa. Kelola jadwal mengajar, presensi kelas, penilaian tugas LMS, dan perwalian KRS mahasiswa."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+        colors: {
+          indigo: { 50:'#EAF1FF',100:'#DBE7FF',200:'#BFD6FF',300:'#93B4F8',400:'#5B82E8',500:'#1D4ED8',600:'#0B1E7A',700:'#07145A',800:'#06104A',900:'#040B36',950:'#020624' },
+          brand: { 50:'#EAF1FF',100:'#DBE7FF',500:'#1D4ED8',600:'#0B1E7A',700:'#07145A',dock:'#0B1E7A',dark:'#0F172A' },
+          surface: { canvas:'#EAF1FF',card:'#ffffff',muted:'#f8fafc' }
+        },
+        borderRadius: { '4xl':'2rem','5xl':'2.5rem' },
+        boxShadow: {
+          'soft':'0 10px 35px -5px rgba(99,102,241,0.07),0 4px 12px -2px rgba(0,0,0,0.04)',
+          'float':'0 20px 40px -10px rgba(79,70,229,0.16)',
+          'pill':'0 4px 14px rgba(79,70,229,0.25)'
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="css/main.css?v=20261216"/>
+</head>
+<body class="m-0 p-0 text-slate-800 bg-[#f8f9fe] antialiased selection:bg-indigo-500 selection:text-white min-h-screen lg:h-screen w-full lg:overflow-hidden flex">
+
+<main class="w-full min-h-screen lg:h-screen flex flex-row bg-white relative lg:overflow-hidden">
+  <!-- Sidebar -->
+  <div id="sidebar-container" class="h-full shrink-0 flex"></div>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-h-screen lg:h-full px-4 sm:px-6 lg:px-10 py-6 overflow-y-auto custom-scroll pb-10">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100 shrink-0">
+      <nav id="header-tabs" class="flex items-center"></nav>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="relative hidden sm:block">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          <input class="w-44 lg:w-64 pl-9 pr-4 py-2 text-xs rounded-full bg-slate-100/90 border-0 focus:ring-2 focus:ring-indigo-500 text-slate-700 placeholder-slate-400 font-medium" placeholder="Cari kelas, tugas, mahasiswa..." type="text" id="global-search"/>
+        </div>
+        <a href="dosen_perwalian.html" class="hidden md:inline-flex bg-amber-50 hover:bg-amber-100 text-amber-800 px-3.5 py-1.5 rounded-full text-xs font-semibold items-center space-x-1.5 transition shrink-0 border border-amber-200">
+          <span class="material-symbols-outlined text-[16px]">verified_user</span>
+          <span>Perwalian KRS</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Hero Greeting & Quick Action Cards -->
+    <section class="mt-6 mb-7 anim-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="lg:col-span-4 flex flex-col justify-center pr-2">
+          <div class="inline-flex items-center gap-2 mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider">Portal Dosen &amp; Staff</span>
+            <span id="dosen-nidn-badge" class="text-[11px] font-mono text-slate-400"></span>
+          </div>
+          <h1 id="dosen-greeting" class="text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight">Selamat Datang!</h1>
+          <h2 class="text-base lg:text-lg font-semibold text-slate-600 tracking-tight mt-1">Siap mengajar &amp; membimbing hari ini?</h2>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed max-w-sm">
+            Kelola sesi presensi kelas, koreksi tugas LMS, serta setujui KRS mahasiswa wali dalam satu dashboard terpadu.
+          </p>
+        </div>
+
+        <a href="dosen_jadwal.html" class="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col items-center justify-between text-center hover:border-indigo-400 hover:shadow-sm transition no-underline text-inherit">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-800 block mt-2">Buka Presensi</span>
+            <span class="text-[10px] text-slate-400">Token &amp; Kehadiran</span>
+          </div>
+        </a>
+
+        <a href="dosen_tugas.html" class="lg:col-span-2 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col items-center text-center justify-between hover:border-slate-300 transition no-underline text-inherit">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">grading</span>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold text-slate-800 mt-2">Koreksi Tugas</h3>
+            <p id="card-pending-tugas" class="text-[10px] text-slate-400">0 perlu dinilai</p>
+          </div>
+        </a>
+
+        <a href="dosen_perwalian.html" class="lg:col-span-2 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col items-center text-center justify-between hover:border-slate-300 transition no-underline text-inherit">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">how_to_reg</span>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold text-slate-800 mt-2">Perwalian KRS</h3>
+            <p id="card-pending-pa" class="text-[10px] text-slate-400">0 menunggu ACC</p>
+          </div>
+        </a>
+
+        <a href="dosen_perwalian.html#nilai" class="lg:col-span-2 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col items-center text-center justify-between hover:border-slate-300 transition no-underline text-inherit">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">analytics</span>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold text-slate-800 mt-2">Input Nilai KHS</h3>
+            <p class="text-[10px] text-slate-400">Sinkron SIAKAD</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Stats Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7 anim-fade-up">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Beban Mengajar</p>
+        <p id="stat-sks" class="text-2xl font-extrabold text-slate-900 mt-1">14 SKS</p>
+        <p id="stat-kelas" class="text-[11px] text-indigo-600 font-medium mt-0.5">5 Kelas Aktif</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Mahasiswa</p>
+        <p id="stat-mhs" class="text-2xl font-extrabold text-slate-900 mt-1">19</p>
+        <p class="text-[11px] text-emerald-600 font-medium mt-0.5">Terdaftar di LMS</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Perlu Dinilai</p>
+        <p id="stat-ungraded" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        <p class="text-[11px] text-slate-500 font-medium mt-0.5">Submisi tugas masuk</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Perwalian KRS</p>
+        <p id="stat-pa-pending" class="text-2xl font-extrabold text-indigo-700 mt-1">0</p>
+        <p class="text-[11px] text-slate-500 font-medium mt-0.5">Menunggu persetujuan</p>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 anim-fade-up">
+      <!-- Left 7 cols -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- Nearest Class Card -->
+        <div id="nearest-class-card" class="bg-gradient-to-br from-[#0B1E7A] via-[#132996] to-[#1D4ED8] text-white rounded-3xl p-6 shadow-float relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="nearest-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-300 text-[11px] font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Kelas Mengajar Terdekat</span>
+            </span>
+            <span id="nearest-time" class="text-xs font-mono text-indigo-100">08:00 - 10:30</span>
+          </div>
+          <h3 id="nearest-course" class="text-xl font-bold tracking-tight">Pemrograman Berbasis Web Lanjut</h3>
+          <p id="nearest-meta" class="text-xs text-indigo-100 mt-1">Kelas TI.22.A4 • Gedung B, Ruang 204 • 3 SKS</p>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/15">
+            <div class="text-xs text-indigo-100">
+              <span id="nearest-attendance-summary" class="font-semibold text-white">4 / 6 Mahasiswa Hadir</span>
+              <span id="nearest-token-info" class="block text-[11px] text-amber-300 mt-0.5"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-toggle-session" class="px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-bold transition shadow-sm">
+                Buka Sesi Presensi
+              </button>
+              <a href="dosen_jadwal.html" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+                Daftar Hadir
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending Submissions List -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Submisi Tugas Perlu Dinilai</h3>
+              <p class="text-xs text-slate-500">Klik "Nilai" untuk langsung memberi skor atau buka halaman tugas.</p>
+            </div>
+            <a href="dosen_tugas.html" class="text-xs font-bold text-indigo-600 hover:underline">Lihat Semua →</a>
+          </div>
+          <div id="pending-submissions-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Right 5 cols -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- Advisees Quick Approval -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Permintaan Perwalian KRS</h3>
+              <p class="text-xs text-slate-500">Mahasiswa bimbingan akademik Anda</p>
+            </div>
+            <a href="dosen_perwalian.html" class="text-xs font-bold text-indigo-600 hover:underline">Kelola →</a>
+          </div>
+          <div id="advisees-quick-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Today / Weekly Schedule Preview -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Ringkasan Jadwal Mengajar</h3>
+            <a href="dosen_jadwal.html" class="text-xs font-bold text-indigo-600 hover:underline">Semua Jadwal →</a>
+          </div>
+          <div id="schedule-summary-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase_config.js?v=20261216"></script>
+<script src="js/supabase_sync.js?v=20261216"></script>
+<script src="js/dosen_shared.js?v=20261216"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!initDosenLayout('dashboard')) return;
+
+    const user = getDosenData();
+    document.getElementById('dosen-greeting').textContent = `Hai, ${user.name}!`;
+    document.getElementById('dosen-nidn-badge').textContent = `NIDN: ${user.nidn}`;
+
+    const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    function renderDashboard(state) {
+      // Stats
+      const totalSks = state.classes.reduce((acc, c) => acc + c.sks, 0);
+      const totalMhs = state.classes.reduce((acc, c) => acc + c.students.length, 0);
+      const pendingSubs = [];
+      state.assignments.forEach(a => {
+        a.submissions.forEach(s => {
+          if (s.status === 'pending') {
+            pendingSubs.push({ ...s, assignmentId: a.id, assignmentTitle: a.title, course: a.course });
+          }
+        });
+      });
+      const pendingPa = state.advisees.filter(a => a.krsStatus === 'pending').length;
+
+      document.getElementById('stat-sks').textContent = `${totalSks} SKS`;
+      document.getElementById('stat-kelas').textContent = `${state.classes.length} Kelas Aktif`;
+      document.getElementById('stat-mhs').textContent = totalMhs;
+      document.getElementById('stat-ungraded').textContent = pendingSubs.length;
+      document.getElementById('stat-pa-pending').textContent = pendingPa;
+      document.getElementById('card-pending-tugas').textContent = `${pendingSubs.length} perlu dinilai`;
+      document.getElementById('card-pending-pa').textContent = `${pendingPa} menunggu ACC`;
+
+      // Nearest class
+      const todayDay = new Date().getDay();
+      const nearest = state.classes.find(c => c.day >= todayDay) || state.classes[0];
+      if (nearest) {
+        const hadirCount = nearest.students.filter(s => s.status === 'Hadir').length;
+        document.getElementById('nearest-course').textContent = nearest.course;
+        document.getElementById('nearest-time').textContent = `${NAMA_HARI[nearest.day]}, ${nearest.start} - ${nearest.end}`;
+        document.getElementById('nearest-meta').textContent = `Kelas ${nearest.kelas} • ${nearest.room} • ${nearest.sks} SKS`;
+        document.getElementById('nearest-attendance-summary').textContent = `${hadirCount} / ${nearest.students.length} Mahasiswa Hadir`;
+
+        const tokenInfo = document.getElementById('nearest-token-info');
+        const btnSession = document.getElementById('btn-toggle-session');
+        if (nearest.sessionOpen) {
+          tokenInfo.textContent = `Sesi Terbuka • Kode Token Presensi: ${nearest.token}`;
+          btnSession.textContent = 'Tutup Sesi Presensi';
+          btnSession.className = 'px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition shadow-sm';
+        } else {
+          tokenInfo.textContent = 'Sesi presensi belum dibuka';
+          btnSession.textContent = 'Buka Sesi Presensi';
+          btnSession.className = 'px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-bold transition shadow-sm';
+        }
+
+        btnSession.onclick = () => {
+          UPBDosenStore.updateState(st => {
+            const target = st.classes.find(c => c.id === nearest.id);
+            if (target) {
+              target.sessionOpen = !target.sessionOpen;
+              if (target.sessionOpen) {
+                target.token = String(Math.floor(100000 + Math.random() * 900000));
+              }
+            }
+            return st;
+          });
+          showGlobalToast(
+            nearest.sessionOpen ? 'info' : 'success',
+            nearest.sessionOpen ? 'Sesi Ditutup' : 'Sesi Presensi Dibuka',
+            nearest.sessionOpen ? `Presensi ${nearest.course} telah ditutup.` : `Mahasiswa dapat mengisi presensi untuk ${nearest.course}.`
+          );
+        };
+      }
+
+      // Pending submissions
+      const subListEl = document.getElementById('pending-submissions-list');
+      if (pendingSubs.length === 0) {
+        subListEl.innerHTML = `<div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center">Semua tugas mahasiswa sudah dinilai!</div>`;
+      } else {
+        subListEl.innerHTML = pendingSubs.slice(0, 4).map(sub => `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${sub.name} <span class="font-mono text-[11px] text-slate-400">(${sub.nim})</span></p>
+              <p class="text-[11px] text-indigo-600 font-semibold truncate">${sub.assignmentTitle}</p>
+              <p class="text-[10px] text-slate-400">${sub.course} • Dikumpulkan ${sub.submittedAt}</p>
+            </div>
+            <a href="dosen_tugas.html" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shrink-0">Nilai</a>
+          </div>
+        `).join('');
+      }
+
+      // Advisees quick list
+      const paListEl = document.getElementById('advisees-quick-list');
+      paListEl.innerHTML = state.advisees.map(mhs => {
+        const badgeMap = {
+          pending: { cls: 'bg-amber-100 text-amber-800', label: 'Menunggu ACC' },
+          approved: { cls: 'bg-emerald-100 text-emerald-800', label: 'Disetujui' },
+          revision: { cls: 'bg-rose-100 text-rose-800', label: 'Revisi' }
+        };
+        const b = badgeMap[mhs.krsStatus] || badgeMap.pending;
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${mhs.name}</p>
+              <p class="text-[10px] text-slate-500">${mhs.nim} • IPK ${mhs.ipk} • ${mhs.sks} SKS</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.cls}">${b.label}</span>
+              ${mhs.krsStatus === 'pending' ? `<button type="button" data-acc-nim="${mhs.nim}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">ACC</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      paListEl.querySelectorAll('[data-acc-nim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nim = btn.getAttribute('data-acc-nim');
+          UPBDosenStore.updateState(st => {
+            const target = st.advisees.find(a => a.nim === nim);
+            if (target) target.krsStatus = 'approved';
+            return st;
+          });
+          showGlobalToast('success', 'KRS Disetujui', `KRS mahasiswa ${nim} telah disetujui.`);
+        });
+      });
+
+      // Schedule summary
+      const schedEl = document.getElementById('schedule-summary-list');
+      schedEl.innerHTML = state.classes.map(c => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${c.course}</p>
+            <p class="text-[10px] text-slate-500">${NAMA_HARI[c.day]}, ${c.start}-${c.end} • ${c.room}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[10px] font-bold shrink-0">${c.kelas}</span>
+        </div>
+      `).join('');
+    }
+
+    renderDashboard(UPBDosenStore.getState());
+    UPBDosenStore.subscribe(renderDashboard);
+  });
+</script>
+</body>
+</html>

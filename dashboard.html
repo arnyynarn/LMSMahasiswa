@@ -9,13 +9,13 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['"Poppins"', 'system-ui', 'sans-serif'] },
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
           colors: {
             indigo: { 50:'#EAF1FF',100:'#DBE7FF',200:'#BFD6FF',300:'#93B4F8',400:'#5B82E8',500:'#1D4ED8',600:'#0B1E7A',700:'#07145A',800:'#06104A',900:'#040B36',950:'#020624' },
             brand: { 50:'#EAF1FF',100:'#DBE7FF',500:'#1D4ED8',600:'#0B1E7A',700:'#07145A',dock:'#0B1E7A',dark:'#0F172A' },
@@ -31,7 +31,7 @@
       }
     }
 </script>
-<link rel="stylesheet" href="css/main.css"/>
+<link rel="stylesheet" href="css/main.css?v=20261216"/>
 </head>
 <body class="m-0 p-0 text-slate-800 bg-[#f8f9fe] antialiased selection:bg-indigo-500 selection:text-white min-h-screen lg:h-screen w-full lg:overflow-hidden flex">
 
@@ -235,10 +235,10 @@
 <div class="flex items-center justify-between mb-4">
 <div class="flex items-center space-x-2">
 <h3 class="text-base font-bold text-slate-800">Progres Belajar</h3>
-<div class="flex -space-x-1.5 overflow-hidden">
-<span class="inline-block h-5 w-5 rounded-full ring-2 ring-white bg-indigo-500 text-[9px] text-white font-medium text-center leading-5">AN</span>
-<span class="inline-block h-5 w-5 rounded-full ring-2 ring-white bg-violet-500 text-[9px] text-white font-medium text-center leading-5">DF</span>
-<span class="inline-block h-5 w-5 rounded-full ring-2 ring-white bg-emerald-500 text-[9px] text-white font-medium text-center leading-5">+3</span>
+<div class="flex items-center -space-x-1.5 p-0.5">
+<span class="inline-flex items-center justify-center h-6 w-6 rounded-full ring-2 ring-[#0E1529] bg-indigo-500 text-[10px] text-white font-bold shadow-sm">AN</span>
+<span class="inline-flex items-center justify-center h-6 w-6 rounded-full ring-2 ring-[#0E1529] bg-violet-500 text-[10px] text-white font-bold shadow-sm">DF</span>
+<span class="inline-flex items-center justify-center h-6 w-6 rounded-full ring-2 ring-[#0E1529] bg-emerald-500 text-[10px] text-white font-bold shadow-sm">+3</span>
 </div>
 </div>
 </div>
@@ -325,7 +325,10 @@
 </div>
 </main>
 
-<script src="js/shared.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase_config.js?v=20261216"></script>
+<script src="js/supabase_sync.js?v=20261216"></script>
+<script src="js/shared.js?v=20261216"></script>
 <script src="js/dashboard.js"></script>
 </body>
 </html>

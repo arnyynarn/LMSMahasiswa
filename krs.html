@@ -10,7 +10,7 @@
 <!-- Google Fonts: Plus Jakarta Sans & Inter -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <!-- Material Symbols Outlined -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script>
@@ -19,8 +19,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Poppins"', 'system-ui', 'sans-serif'],
-            body: ['"Poppins"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           },
           colors: {
             indigo: {
@@ -55,7 +55,7 @@
       }
     }
   </script>
-<link rel="stylesheet" href="css/main.css"/>
+<link rel="stylesheet" href="css/main.css?v=20261216"/>
 </head>
 <body class="m-0 p-0 text-slate-800 bg-[#f8f9fe] antialiased selection:bg-indigo-500 selection:text-white min-h-screen lg:h-screen w-full lg:overflow-hidden flex">
 <!-- BEGIN: Master Application Shell Bento Frame -->
@@ -101,8 +101,8 @@
       </div>
       <!-- Mahasiswa Info Badge -->
       <div class="flex flex-wrap items-center gap-2 mt-2">
-        <span class="text-xs font-semibold text-slate-800">Arni Yuniarni</span>
-        <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">312210542</span>
+        <span data-user-name class="text-xs font-semibold text-slate-800">Arni Yuniarni</span>
+        <span data-user-nim class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">312210542</span>
         <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">Reguler Pagi</span>
       </div>
       <p class="text-xs text-slate-500 mt-1.5 font-normal">
@@ -469,7 +469,7 @@
 <span class="font-bold text-indigo-600">68% <span class="font-normal text-slate-400 text-[10px]">(29 Matkul)</span></span>
 </div>
 <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-<div class="bg-emerald-500 h-2 rounded-full" style="width: 68%"></div>
+<div class="bg-emerald-500 h-2 rounded-full transition-all duration-1000 ease-out" style="width: 0%" data-target="68"></div>
 </div>
 </div>
 <!-- Grade B -->
@@ -482,7 +482,7 @@
 <span class="font-bold text-indigo-600">28% <span class="font-normal text-slate-400 text-[10px]">(12 Matkul)</span></span>
 </div>
 <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-<div class="bg-indigo-500 h-2 rounded-full" style="width: 28%"></div>
+<div class="bg-indigo-500 h-2 rounded-full transition-all duration-1000 ease-out" style="width: 0%" data-target="28"></div>
 </div>
 </div>
 <!-- Grade C -->
@@ -495,7 +495,7 @@
 <span class="font-bold text-slate-500">4% <span class="font-normal text-slate-400 text-[10px]">(1 Matkul)</span></span>
 </div>
 <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-<div class="bg-amber-400 h-2 rounded-full" style="width: 4%"></div>
+<div class="bg-amber-400 h-2 rounded-full transition-all duration-1000 ease-out" style="width: 0%" data-target="4"></div>
 </div>
 </div>
 <!-- Grade D / E -->
@@ -508,7 +508,7 @@
 <span class="font-bold text-emerald-600">0% <span class="font-normal text-slate-400 text-[10px]">(Nihil)</span></span>
 </div>
 <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-<div class="bg-rose-400 h-2 rounded-full" style="width: 0%"></div>
+<div class="bg-rose-400 h-2 rounded-full transition-all duration-1000 ease-out" style="width: 0%" data-target="0"></div>
 </div>
 </div>
 </div>
@@ -615,7 +615,10 @@
 <span id="toastMessage">Dokumen KHS siap diunduh!</span>
 </div>
 <!-- Shared module -->
-<script src="js/shared.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase_config.js?v=20261216"></script>
+<script src="js/supabase_sync.js?v=20261216"></script>
+<script src="js/shared.js?v=20261216"></script>
 <script src="js/krs.js"></script>
 <!-- END: Interactive Scripts -->
 </body></html>
